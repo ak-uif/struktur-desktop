@@ -675,18 +675,6 @@
   letter-spacing: -0.035em;
   line-height: 1.2;
 }
-.storeSample {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  z-index: 1;
-  background: #302014b8;
-  color: #fff9f0;
-  padding: 4px 8px;
-  border-radius: 5px;
-  font-size: 11px;
-  line-height: 1.35;
-}
 .storeDirectoryCard .storeDirectoryAction {
   min-height: 46px;
   margin-top: auto;

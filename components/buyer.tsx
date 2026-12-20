@@ -346,7 +346,6 @@ export function Stores() {
         <div className="shopcover storeDetailCover" style={{ backgroundImage: storefrontFor(s.name) ? `linear-gradient(90deg, #302014db, #30201425), url("${storefrontFor(s.name)}")` : "none" }}>
           <h2>{s.name}</h2>
           <p>{s.about}</p>
-          {storefrontFor(s.name) && <span className="storeSample">Nümunə görüntüsü</span>}
         </div>
         <div className="specs box">
           <div>
@@ -432,10 +431,7 @@ export function Stores() {
             <li key={s.i}>
               <article className="storeCard storeDirectoryCard">
                 <a className="storeCardImage" href={"#C07/" + s.i} aria-label={s.name + " mağazasına bax"}>
-                  {storefront ? <>
-                    <Image src={storefront} alt={s.name + " üçün nümunə interyer"} fill sizes="(max-width: 560px) 92vw, (max-width: 860px) 46vw, 30vw" unoptimized />
-                    <span className="storeSample">Nümunə görüntüsü</span>
-                  </> : <Store aria-hidden />}
+                  {storefront ? <Image src={storefront} alt={s.name + " üçün nümunə interyer"} fill sizes="(max-width: 560px) 92vw, (max-width: 860px) 46vw, 30vw" unoptimized /> : <Store aria-hidden />}
                 </a>
                 <div className="storeCardInfo">
                   <h2>{s.name}</h2>
