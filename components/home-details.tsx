@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Image from "next/image";
 import {
   ArrowRight,
   ArrowUp,
@@ -8,9 +9,8 @@ import {
   MapPin,
   Store,
 } from "lucide-react";
-import { Tabs } from "radix-ui";
 import { useDemo, type Product } from "@/lib/demo";
-import { Brand, LinkBtn, Photo, money, productModel } from "./common";
+import { Brand, LinkBtn, money, productModel } from "./common";
 
 const storefronts = [
   "/showrooms/forma-home.webp",
@@ -80,66 +80,46 @@ export function StoreShowcase() {
           Bütün mağazalar <ArrowRight />
         </a>
       </div>
-      <Tabs.Root className="showcase" defaultValue="0">
-        <Tabs.List className="showcaseTabs" aria-label="Mağazanı seçin">
-          {data.stores.map((store, i) => (
-            <Tabs.Trigger key={i} value={String(i)}>
-              {storefronts[i] ? (
-                <span
-                  className="shopTabPhoto"
-                  style={{ backgroundImage: "url(" + storefronts[i] + ")" }}
-                  aria-hidden
-                />
-              ) : (
-                <Store aria-hidden />
-              )}
-              <span>
-                <b>{store.name}</b>
-                <small>{store.address || store.city}</small>
-              </span>
-            </Tabs.Trigger>
-          ))}
-        </Tabs.List>
-        {data.stores.map((store, i) => {
-          const products = live.filter((item) => item.sid === i);
+      <ul className="storeGrid">
+        {data.stores.slice(0, 3).map((store, i) => {
+          const productCount = live.filter((item) => item.sid === i).length;
           return (
-            <Tabs.Content key={i} value={String(i)} className="showcasePanel">
-              {storefronts[i] && (
-                <figure className="shopScene">
-                  <div
-                    className="shopSceneImage"
-                    role="img"
-                    aria-label={store.name + " üçün nümunə interyer"}
-                    style={{ backgroundImage: "url(" + storefronts[i] + ")" }}
-                  />
-                  <figcaption>Nümunə görüntüsü</figcaption>
+            <li key={i}>
+              <a
+                href={"#C07/" + i}
+                className="storeCard"
+                aria-label={`${store.name}, ${store.address || store.city}, ${productCount} məhsul — vitrinə bax`}
+              >
+                <figure className="storeCardImage">
+                  {storefronts[i] ? (
+                    <Image
+                      src={storefronts[i]}
+                      alt={store.name + " üçün nümunə interyer"}
+                      fill
+                      sizes="(max-width: 560px) 92vw, (max-width: 860px) 46vw, 30vw"
+                      unoptimized
+                    />
+                  ) : (
+                    <Store aria-hidden />
+                  )}
                 </figure>
-              )}
-              <div className="showcaseCopy">
-                <p>
-                  <MapPin aria-hidden /> {store.city}
-                  {store.address && " · " + store.address}
-                </p>
-                <h3>{store.name}</h3>
-                <span>{products.length} məhsul</span>
-                <a href={"#C07/" + i}>
-                  Vitrinə bax <ArrowUpRight aria-hidden />
-                </a>
-              </div>
-              <div className="showcasePhotos">
-                {products.slice(0, 2).map((item) => (
-                  <a key={item.id} href={"#C03/" + item.id}>
-                    <Photo x={item} />
-                    <span>
-                      {productModel(item)} <ArrowUpRight aria-hidden />
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </Tabs.Content>
+                <article className="storeCardInfo">
+                  <h3>{store.name}</h3>
+                  <p className="storeCardLocation">
+                    <MapPin aria-hidden /> {store.address || store.city}
+                  </p>
+                  <p className="storeCardMeta">
+                    <span>{productCount} məhsul</span>
+                    <strong className="storeCardAction">
+                      Vitrinə bax <ArrowUpRight aria-hidden />
+                    </strong>
+                  </p>
+                </article>
+              </a>
+            </li>
           );
         })}
-      </Tabs.Root>
+      </ul>
     </section>
   );
 }

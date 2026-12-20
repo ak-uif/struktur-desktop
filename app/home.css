@@ -272,58 +272,117 @@
     opacity: 0.55;
   }
 }
-.storeShowcase .showcaseTabs button {
-  min-height: 58px;
-}
-.showcaseTabs .shopTabPhoto {
-  flex: none;
-  width: 52px;
-  height: 40px;
-  background-size: cover;
-  background-position: center;
-  border-radius: 5px;
-}
-.storeShowcase .showcasePanel:not([hidden]) {
+.storeGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.18fr) minmax(155px, 0.82fr);
-  padding: clamp(9px, 2.1vw, 24px);
-  align-items: start;
-  gap: 12px clamp(12px, 2vw, 30px);
-  animation: tutorial-in 0.24s ease-out;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.3vw, 22px);
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
-.shopScene {
-  grid-row: span 2;
-  position: relative;
-  align-self: stretch;
-  border-radius: 7px;
-  overflow: clip;
+.storeGrid > li {
+  min-width: 0;
 }
-.shopSceneImage {
-  width: 100%;
+.storeCard {
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  min-height: 165px;
-  aspect-ratio: 1.62;
-  background-size: cover;
-  background-position: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--walnut);
+  text-decoration: none;
+  transition: border-color 0.18s ease;
 }
-.shopScene figcaption {
-  position: absolute;
-  bottom: 7px;
-  left: 7px;
-  background: #322118e8;
-  color: #fff9ef;
-  padding: 5px 7px;
-  border-radius: 5px;
-  font-size: 11px;
+.storeCard:hover {
+  border-color: var(--copper);
 }
-.storeShowcase .showcasePhotos .photo {
-  aspect-ratio: 1.67;
+.storeCard:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
 }
-.storeShowcase .showcaseCopy {
-  gap: 4px;
+.storeCardImage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.52;
+  overflow: hidden;
+  background: var(--parchment);
+  margin: 0;
 }
-.storeShowcase .showcaseCopy a {
-  min-height: 29px;
+.storeCardImage img {
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.storeCard:hover .storeCardImage img {
+  transform: scale(1.025);
+}
+.storeCardImage > svg {
+  width: 36px;
+  height: 36px;
+  color: var(--muted);
+}
+.storeCardInfo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+  padding: clamp(14px, 1.6vw, 23px);
+}
+.storeCardInfo h3 {
+  font-size: clamp(21px, 2.05vw, 30px);
+  font-weight: 650;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  color: var(--walnut);
+  margin: 0;
+}
+.storeCardLocation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: clamp(13px, 1.25vw, 16px);
+  margin: 0;
+}
+.storeCardLocation svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.storeCardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: auto 0 0;
+  padding-top: clamp(14px, 2vw, 25px);
+  color: var(--muted);
+  font-size: clamp(13px, 1.2vw, 16px);
+}
+.storeCardAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--copper);
+  font-weight: 600;
+}
+.storeCardAction svg {
+  width: 17px;
+  height: 17px;
+}
+.storeCard:hover .storeCardAction {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 860px) {
+  .storeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .storeGrid { grid-template-columns: minmax(0, 1fr); }
 }
 .footerBrand .footerContact {
   display: inline-flex;
@@ -468,26 +527,8 @@
   .buyerMain > .roomTutorial {
     grid-template-columns: minmax(0, 1fr);
   }
-  .showcaseTabs .shopTabPhoto {
-    width: 30px;
-    height: 32px;
-  }
 }
 @media (max-width: 540px) {
-  .showcaseTabs button {
-    flex-direction: column;
-    gap: 3px;
-  }
-  .showcaseTabs .shopTabPhoto {
-    width: 100%;
-    height: 35px;
-  }
-  .storeShowcase .showcasePanel:not([hidden]) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .shopScene {
-    grid-row: auto;
-  }
   .productActions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -509,8 +550,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .storeShowcase .showcasePanel:not([hidden]) {
-    animation: none;
+  .storeCard, .storeCardImage img {
+    transition: none;
   }
   .productCard {
     transition: none;
