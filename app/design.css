@@ -86,11 +86,11 @@ button:disabled {
   background: var(--parchment);
   color: var(--walnut);
 }
-.buyerHeader .navTrigger svg:last-child {
+.buyerHeader .navTrigger:not(.accountTrigger) svg:last-child {
   width: 15px;
   transition: transform 0.16s;
 }
-.buyerHeader .navTrigger[data-state="open"] svg:last-child {
+.buyerHeader .navTrigger:not(.accountTrigger)[data-state="open"] svg:last-child {
   transform: rotate(180deg);
 }
 .browseMenu {
