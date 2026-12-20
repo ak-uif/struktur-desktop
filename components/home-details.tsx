@@ -11,13 +11,8 @@ import {
   Store,
 } from "lucide-react";
 import { useDemo, type Product } from "@/lib/demo";
+import { storefrontFor } from "@/lib/storefronts";
 import { Brand, LinkBtn, money, productModel } from "./common";
-
-const storefronts = [
-  "/showrooms/forma-home.webp",
-  "/showrooms/nord-mebel.webp",
-  "/showrooms/casa-baki.webp",
-];
 
 export function RoomHero({ items }: { items: Product[] }) {
   const featured = items.filter((item) => item.id === 6 || item.id === 7);
@@ -84,6 +79,7 @@ export function StoreShowcase() {
       <ul className="storeGrid">
         {data.stores.slice(0, 3).map((store, i) => {
           const productCount = live.filter((item) => item.sid === i).length;
+          const storefront = storefrontFor(store.name);
           return (
             <li key={i}>
               <a
@@ -92,9 +88,9 @@ export function StoreShowcase() {
                 aria-label={`${store.name}, ${store.address || store.city}, ${productCount} məhsul — vitrinə bax`}
               >
                 <figure className="storeCardImage">
-                  {storefronts[i] ? (
+                  {storefront ? (
                     <Image
-                      src={storefronts[i]}
+                      src={storefront}
                       alt={store.name + " üçün nümunə interyer"}
                       fill
                       sizes="(max-width: 560px) 92vw, (max-width: 860px) 46vw, 30vw"

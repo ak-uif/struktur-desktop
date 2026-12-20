@@ -1,7 +1,14 @@
 import { useState } from "react";
+import Image from "next/image";
 import {
+  ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
+  Clock,
   MapPin,
+  Plus,
+  Search,
+  Store,
   Box,
   Truck,
   ShieldCheck,
@@ -25,7 +32,6 @@ import {
   Compare,
   Save,
   Title,
-  Pick,
   Notice,
   All,
   LinkBtn,
@@ -34,7 +40,8 @@ import {
 } from "./common";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { catalog } from "./catalog";
+import { catalog, FilterSelect } from "./catalog";
+import { storefrontFor } from "@/lib/storefronts";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Measurements } from "./measurements";
 export function ProductView() {
@@ -331,9 +338,15 @@ export function Stores() {
   if (screen === "C07" && s)
     return (
       <>
-        <div className="shopcover">
+        <nav className="storeBreadcrumb" aria-label="Səhifə keçidləri">
+          <a className="catalogHome" href="#C01"><ArrowLeft aria-hidden /> Ana səhifə</a>
+          <span aria-hidden>/</span>
+          <a className="catalogHome" href="#C06">Mağazalar</a>
+        </nav>
+        <div className="shopcover storeDetailCover" style={{ backgroundImage: storefrontFor(s.name) ? `linear-gradient(90deg, #302014db, #30201425), url("${storefrontFor(s.name)}")` : "none" }}>
           <h2>{s.name}</h2>
           <p>{s.about}</p>
+          {storefrontFor(s.name) && <span className="storeSample">Nümunə görüntüsü</span>}
         </div>
         <div className="specs box">
           <div>
@@ -366,64 +379,83 @@ export function Stores() {
       (s) =>
         (!type || live.some((x) => x.sid === s.i && x.type === type)) &&
         (!city || city === s.city) &&
-        s.name.toLocaleLowerCase("az").includes(query.toLocaleLowerCase("az")),
+        s.name.toLocaleLowerCase("az").includes(query.trim().toLocaleLowerCase("az")),
     );
+  const clear = () => { search(""); area(""); select(""); };
+  const choices = (values: string[]) => [...new Set(values)].map(value => ({ value, label: value }));
   return (
     <>
-      <Title title="Mağazalar" sub="Bakı və Abşeron">
-        <LinkBtn to="L07" outline>
-          Mağazanızı əlavə edin
-        </LinkBtn>
-      </Title>
-      <div className="three">
-        <label>
-          Mağaza adı
+      <div className="catalogIntro storeDirectoryIntro">
+        <div>
+          <a className="catalogHome" href="#C01"><ArrowLeft aria-hidden /> Ana səhifə</a>
+          <h1>Mağazalar</h1>
+          <p>Bakı və Abşeron</p>
+        </div>
+        <Button asChild variant="outline" className="storeAddButton">
+          <a href="#L07"><Plus aria-hidden /> Mağazanızı əlavə edin</a>
+        </Button>
+      </div>
+      <section className="storeDirectoryFilters" aria-label="Mağaza filtrləri">
+        <label className="storeSearchField">
+          <Search aria-hidden />
           <Input
             type="search"
+            aria-label="Mağaza axtar"
+            placeholder="Mağaza axtar"
             value={query}
             onChange={(e) => search(e.target.value)}
           />
         </label>
-        <Pick
+        <FilterSelect
+          kind="area"
           label="Ərazi"
+          placeholder="Ərazi"
           value={city}
-          set={area}
-          values={data.stores.map((x) => x.city)}
+          onChange={area}
+          options={choices(data.stores.map((x) => x.city))}
         />
-        <Pick
+        <FilterSelect
+          kind="type"
           label="Kateqoriya"
+          placeholder="Kateqoriya"
           value={type}
-          set={select}
-          values={live.map((x) => x.type)}
+          onChange={select}
+          options={choices(live.map((x) => x.type))}
         />
-      </div>
-      <div className="three mt-6">
-        {list.map((s) => (
-          <div className="storecard stack" key={s.i}>
-            <div
-              className="shopcover"
-              style={{ backgroundPosition: ["right", "center", "70%"][s.i] }}
-            />
-            <h3>{s.name}</h3>
-            <p>
-              {s.city} · {s.address} · {s.time}
-            </p>
-            <LinkBtn to={"C07/" + s.i}>Mağazaya bax</LinkBtn>
-          </div>
-        ))}
-      </div>
+        <Button variant="outline" className="storeClearButton" onClick={clear}>Təmizlə</Button>
+      </section>
+      <p role="status" className="storeDirectoryCount">{list.length} mağaza</p>
+      <ul className="storeGrid storeDirectoryGrid">
+        {list.map((s) => {
+          const storefront = storefrontFor(s.name);
+          return (
+            <li key={s.i}>
+              <article className="storeCard storeDirectoryCard">
+                <a className="storeCardImage" href={"#C07/" + s.i} aria-label={s.name + " mağazasına bax"}>
+                  {storefront ? <>
+                    <Image src={storefront} alt={s.name + " üçün nümunə interyer"} fill sizes="(max-width: 560px) 92vw, (max-width: 860px) 46vw, 30vw" unoptimized />
+                    <span className="storeSample">Nümunə görüntüsü</span>
+                  </> : <Store aria-hidden />}
+                </a>
+                <div className="storeCardInfo">
+                  <h2>{s.name}</h2>
+                  <p className="storeCardLocation"><MapPin aria-hidden /> {s.city} · {s.address}</p>
+                  <p className="storeCardLocation"><Clock aria-hidden /> {s.time}</p>
+                  <Button asChild className="storeDirectoryAction">
+                    <a href={"#C07/" + s.i}>Mağazaya bax <ArrowUpRight aria-hidden /></a>
+                  </Button>
+                </div>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
       {!list.length && (
         <Notice
           title="Mağaza tapılmadı"
           note="Ərazi və ya kateqoriyanı dəyişin."
         >
-          <Button
-            onClick={() => {
-              search("");
-              area("");
-              select("");
-            }}
-          >
+          <Button onClick={clear}>
             Təmizlə
           </Button>
         </Notice>

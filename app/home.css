@@ -609,6 +609,117 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.storeDirectoryIntro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+.storeDirectoryIntro p {
+  color: var(--muted);
+  margin: 10px 0 0;
+  font-size: 16px;
+}
+.storeDirectoryIntro .storeAddButton {
+  min-height: 46px;
+  padding-inline: 16px;
+}
+.storeDirectoryFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)) auto;
+  gap: 12px;
+  align-items: stretch;
+  padding-bottom: 23px;
+  border-bottom: 1px solid var(--line);
+}
+.storeSearchField { position: relative; display: block; }
+.storeSearchField > svg {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  color: var(--walnut);
+  pointer-events: none;
+}
+.storeDirectoryFilters .storeSearchField input,
+.storeDirectoryFilters .filterSelectTrigger,
+.storeDirectoryFilters .storeClearButton {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: none;
+  font-size: 14px;
+}
+.storeDirectoryFilters .storeSearchField input { padding-left: 44px; }
+.storeDirectoryFilters .storeClearButton { padding-inline: 24px; color: var(--copper); }
+.storeDirectoryFilters .storeClearButton:hover,
+.storeDirectoryFilters .filterSelectTrigger:hover { border-color: var(--copper); }
+.storeDirectoryCount {
+  margin: 17px 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.storeDirectoryCard .storeCardImage { aspect-ratio: 16 / 9; }
+.storeDirectoryCard .storeCardInfo { gap: 10px; }
+.storeDirectoryCard .storeCardInfo h2 {
+  margin: 0 0 4px;
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.storeSample {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 1;
+  background: #302014b8;
+  color: #fff9f0;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.storeDirectoryCard .storeDirectoryAction {
+  min-height: 46px;
+  margin-top: auto;
+  width: 100%;
+  gap: 8px;
+}
+.storeDirectoryCard .storeCardLocation:last-of-type { margin-bottom: 10px; }
+.storeBreadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  margin-top: clamp(20px, 4vw, 52px);
+}
+.storeBreadcrumb .catalogHome { margin: 0; }
+.storeDetailCover {
+  position: relative;
+  background-color: var(--walnut);
+  min-height: clamp(240px, 30vw, 480px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background-position: center;
+  margin-top: 18px;
+}
+.storeDetailCover h2 { font: 620 clamp(32px, 4vw, 56px)/1.1 "Inter Variable", sans-serif; }
+.storeDetailCover p { color: #fff5e9; }
+@media (max-width: 700px) {
+  .storeDirectoryFilters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .storeDirectoryIntro { margin-bottom: 24px; }
+  .storeDirectoryFilters .storeSearchField { grid-column: 1 / -1; }
+  .storeDirectoryFilters .storeClearButton { grid-column: 1 / -1; }
+}
 @media (max-width: 860px) {
   .storeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

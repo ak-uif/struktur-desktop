@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import {
   Archive, Armchair, ArrowDownUp, ArrowLeft, ArrowRight, BedDouble, Box, Check,
   ChevronDown, ChevronUp, CircleCheck, CircleX, Clock,
-  Gem, Grid2X2, House, Layers, LibraryBig, Palette, Ruler, Shirt, Sofa,
+  Gem, Grid2X2, House, Layers, LibraryBig, MapPin, Palette, Ruler, Shirt, Sofa,
   SlidersHorizontal, Store, TreePine, Wallet, X,
 } from "lucide-react";
 import { Select } from "radix-ui";
@@ -17,7 +17,7 @@ import { Cards, All, Seller, LinkBtn, Notice } from "./common";
 const primaryFilters = ["type", "price", "color", "material", "shop"] as const;
 const priceLimits = ["250", "500", "1000", "1500", "2000"];
 const pageSize = 8;
-type FilterKind = keyof Filter | "sort";
+type FilterKind = keyof Filter | "sort" | "area";
 type FilterOption = { value: string; label: string };
 const allValue = "__all__";
 
@@ -46,6 +46,7 @@ function FilterIcon({ kind, value }: { kind: FilterKind; value?: string }) {
     : kind === "price" ? Wallet
     : kind === "color" ? Palette
     : kind === "shop" ? Store
+    : kind === "area" ? MapPin
     : kind === "sort" ? ArrowDownUp
     : kind === "room" ? value === "Yataq otağı" ? BedDouble : value === "Qonaq otağı" ? Sofa : value === "İş otağı" ? LibraryBig : House
     : kind === "stock" ? value === "Mövcuddur" ? CircleCheck : value === "Stokda yoxdur" ? CircleX : value === "Təsdiq gözləyir" ? Clock : Box
@@ -54,7 +55,7 @@ function FilterIcon({ kind, value }: { kind: FilterKind; value?: string }) {
   return <Icon aria-hidden />;
 }
 
-function FilterSelect({ kind, label, placeholder, allLabel = "Hamısı", value, options, onChange }: {
+export function FilterSelect({ kind, label, placeholder, allLabel = "Hamısı", value, options, onChange }: {
   kind: FilterKind;
   label: string;
   placeholder: string;
