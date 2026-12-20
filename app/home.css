@@ -223,7 +223,7 @@
   left: 50%;
   z-index: 101;
   transform: translate(-50%, -50%);
-  width: min(840px, calc(100vw - 32px));
+  width: min(840px, calc(100vw - 32px), max(340px, calc(145dvh - 160px)));
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   padding: clamp(12px, 2vw, 24px);
@@ -237,19 +237,35 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
-.tutorialDialogHeader h2 { font-size: clamp(18px, 2vw, 26px); color: inherit; }
+.tutorialDialogHeader h2 {
+  margin: 0;
+  font-size: clamp(18px, 2vw, 26px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--parchment);
+}
 .tutorialDialogHeader button {
   display: grid;
   place-items: center;
   flex: none;
   width: 40px;
   height: 40px;
-  background: transparent;
-  color: inherit;
-  border: 1px solid currentColor;
+  background: #ffffff10;
+  color: var(--parchment);
+  border: 1px solid #ffffff30;
   border-radius: 8px;
   cursor: pointer;
+}
+.tutorialDialogHeader button:hover {
+  background: #ffffff20;
+}
+.tutorialDialogHeader button:focus-visible {
+  outline: 2px solid var(--parchment);
+  outline-offset: 3px;
 }
 @keyframes tutorial-in {
   from {
@@ -545,8 +561,8 @@
   background-repeat: no-repeat;
 }
 .filmPhoto {
-  background-image: url(/room.png);
-  background-position: 80% 62%;
+  background-image: url(/tutorial/room-before.png);
+  background-position: center;
 }
 .filmWalkPhoto {
   background-image: url(/tutorial/room-walkthrough.webp), url(/room.png);
