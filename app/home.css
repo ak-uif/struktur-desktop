@@ -290,11 +290,19 @@
   color: #a34b45;
 }
 .productTrail {
+  flex-wrap: wrap;
   gap: 9px;
   margin: 28px 0 23px;
   font-size: 14px;
 }
 .productTrail .catalogHome { margin: 0; }
+.pageHomeBack {
+  margin: clamp(18px, 3vw, 36px) 0 12px;
+}
+.pageHomeBack + .titlebar { margin-top: 0; }
+.pageHomeBack + .notice { margin-top: clamp(20px, 4vw, 48px); }
+.pageHomeBack + .startStudio { margin-top: 4px; }
+.profilePage > .pageHomeBack { margin-top: 0; }
 .productTrail > svg { width: 14px; height: 14px; }
 .productTrail button:hover { color: var(--copper); text-decoration: underline; }
 .productDetailLayout { gap: clamp(24px, 3.2vw, 60px); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }

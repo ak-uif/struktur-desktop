@@ -1,6 +1,6 @@
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { option, stocks, useDemo } from "@/lib/demo";
-import { All, Photo, Title, money, productModel } from "./common";
+import { All, HomeBack, Photo, Title, money, productModel } from "./common";
 
 export function Cart() {
   const { data, all, cartCount, updateCart } = useDemo();
@@ -23,6 +23,7 @@ export function Cart() {
 
   return (
     <div className="cartPage">
+      <HomeBack />
       <Title title="Səbət" sub={cartCount ? cartCount + " ədəd" : undefined}>
         <All />
       </Title>

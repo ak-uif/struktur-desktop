@@ -8,6 +8,7 @@ import {
   Check,
   Plus,
   Heart,
+  ArrowLeft,
   ArrowRight,
   Store,
   Scale,
@@ -18,6 +19,13 @@ export function Brand({ to = "C01" }: { to?: string } = {}) {
     <button className="brand" onClick={() => go(to)}>
       STRUKTUR
     </button>
+  );
+}
+export function HomeBack({ inline = false }: { inline?: boolean }) {
+  return (
+    <a className={inline ? "catalogHome" : "catalogHome pageHomeBack"} href="#C01">
+      <ArrowLeft aria-hidden /> Ana səhifə
+    </a>
   );
 }
 export function LinkBtn({

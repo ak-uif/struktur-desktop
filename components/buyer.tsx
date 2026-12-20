@@ -42,6 +42,7 @@ import {
   Save,
   Title,
   Notice,
+  HomeBack,
   All,
   LinkBtn,
   Field,
@@ -64,9 +65,12 @@ export function ProductView() {
   const [inquiry, setInquiry] = useState(mode === "inquiry");
   if (!p)
     return (
+      <>
+      <HomeBack />
       <Notice title="Məhsul tapılmadı" note="Kataloqdan başqa məhsul seçin.">
         <All />
       </Notice>
+      </>
     );
   const color = p.colors[variant] || p.color;
   const selected = option(p, color);
@@ -85,7 +89,9 @@ export function ProductView() {
   return (
     <>
       <nav className="trail productTrail" aria-label="Səhifə keçidləri">
-        <a href="#C02" className="catalogHome"><ArrowLeft aria-hidden /> Mebellər</a>
+        <HomeBack inline />
+        <ChevronRight aria-hidden />
+        <a href="#C02" className="catalogHome">Mebellər</a>
         <ChevronRight aria-hidden />
         <button onClick={() => catalog({ type: p.type })}>{p.type}</button>
         <ChevronRight aria-hidden />

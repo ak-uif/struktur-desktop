@@ -12,6 +12,7 @@ import {
   Menu,
   ArrowUpRight,
   ArrowRight,
+  House,
 } from "lucide-react";
 import {
   option,
@@ -87,6 +88,10 @@ export function Merchant() {
           </button>
         );
       })}
+      <button onClick={() => { setMobileMenu(false); go("C01"); }}>
+        <House />
+        Ana səhifə
+      </button>
       <button onClick={() => { if (save({ merchantActive: false })) go("L06"); }}>
         <LogOut />
         Çıxış

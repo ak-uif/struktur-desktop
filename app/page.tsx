@@ -19,7 +19,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { Context, go, useDemo, useModel } from "@/lib/demo";
-import { Brand, LinkBtn } from "@/components/common";
+import { Brand, HomeBack, LinkBtn } from "@/components/common";
 import { Cart } from "@/components/cart";
 import { BuyerFooter } from "@/components/home-details";
 import {
@@ -228,6 +228,7 @@ function Buyer() {
         </div>
       </header>
       <main className="wrap buyerMain" id="content" tabIndex={-1}>
+        {!["C01", "C02", "C03", "C06", "C07", "C12", "C17"].includes(s) && <HomeBack />}
         {catalog ? (
           <Catalog query={query} search={setQuery} />
         ) : (

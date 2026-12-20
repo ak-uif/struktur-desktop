@@ -21,7 +21,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { Button } from "./ui/button";
-import { Brand, Field, LinkBtn, Photo, Title, form } from "./common";
+import { Brand, Field, HomeBack, LinkBtn, Photo, Title, form } from "./common";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 const auth: Record<string, [string, string]> = {
@@ -463,6 +463,7 @@ export function Profile() {
 
   return (
     <div className="profilePage">
+      <HomeBack />
       <div className="profileHeader">
         <span className="profileAvatar" aria-hidden>
           {initials || <UserRound />}
