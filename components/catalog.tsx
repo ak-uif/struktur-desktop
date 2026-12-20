@@ -7,6 +7,10 @@ import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { categories, filters, keys, type Filter } from "@/lib/catalog";
 import { options, go, useDemo } from "@/lib/demo";
 import { Cards, All, Seller, LinkBtn, Notice } from "./common";
+
+const primaryFilters = ["type", "price", "color", "material", "shop"] as const;
+const priceLimits = ["250", "500", "1000", "1500", "2000"];
+const pageSize = 8;
 export function catalog(f: Filter = {}, q = "") {
   go("C02/" + encodeURIComponent(new URLSearchParams({ ...f, q }).toString()));
 }
@@ -30,18 +34,18 @@ export function Catalog({
         ),
   );
   const [sort, order] = useState("");
-  const [count, more] = useState(6);
+  const [count, more] = useState(pageSize);
   const [modal, open] = useState(screen === "filters");
   const filterTrigger = useRef<HTMLButtonElement>(null);
   const activeFilters = keys.filter((key) => Boolean(f[key]));
   function updateFilter(key: (typeof keys)[number], value: string) {
     filter((current) => ({ ...current, [key]: value }));
-    more(6);
+    more(pageSize);
   }
   function clear() {
     filter({});
     search("");
-    more(6);
+    more(pageSize);
   }
 
   const variants = items.flatMap(options);
@@ -62,6 +66,10 @@ export function Catalog({
   const seen = new Set<number>();
   const unique = result.filter((x) => !seen.has(x.id) && seen.add(x.id));
   if (sort) unique.sort((a, b) => (a.price - b.price) * Number(sort));
+  const extraFilters = activeFilters.filter((key) => !primaryFilters.some((primary) => primary === key));
+  function valuesFor(k: keyof Filter) {
+    return Array.from(new Set([...variants.map((x) => x[k]), ...(f[k] ? [f[k]] : [])]));
+  }
   const fieldset = (
     <div className="filters">
       {keys.map((k) => (
@@ -81,12 +89,7 @@ export function Catalog({
               onChange={(e) => updateFilter(k, e.target.value)}
             >
               <option value="">Hamısı</option>
-              {Array.from(
-                new Set([
-                  ...variants.map((x) => x[k]),
-                  ...(f[k] ? [f[k]] : []),
-                ]),
-              ).map((x) => (
+              {valuesFor(k).map((x) => (
                 <option key={x}>{x}</option>
               ))}
             </select>
@@ -141,25 +144,44 @@ export function Catalog({
         </a>
         <h1>{f.type === "Masa" ? "Masalar" : f.type || "Bütün mebellər"}</h1>
       </div>
+      <section className="catalogFilterBar" aria-label="Əsas filtrlər">
+        {primaryFilters.map((k) => (
+          <select
+            key={k}
+            aria-label={k === "price" ? "Maksimum qiymət" : filters[k]}
+            value={f[k] || ""}
+            onChange={(event) => updateFilter(k, event.target.value)}
+          >
+            <option value="">{k === "price" ? "Qiymət" : filters[k]}</option>
+            {k === "price"
+              ? Array.from(new Set([...priceLimits, ...(f.price ? [f.price] : [])]))
+                  .sort((a, b) => Number(a) - Number(b))
+                  .map((price) => <option key={price} value={price}>{price} ₼-dək</option>)
+              : valuesFor(k).map((value) => <option key={value}>{value}</option>)}
+          </select>
+        ))}
+        <Button
+          ref={filterTrigger}
+          className="catalogMoreFilters"
+          variant="outline"
+          onClick={() => open(true)}
+        >
+          <SlidersHorizontal /> Daha çox filtr
+          {extraFilters.length ? ` (${extraFilters.length})` : ""}
+        </Button>
+        <button type="button" className="catalogClearFilters" onClick={clear}>
+          Təmizlə
+        </button>
+      </section>
       <div className="resultBar">
         <span role="status">{unique.length} nəticə</span>
         <div>
-          <Button
-            ref={filterTrigger}
-            className="mobile filterTrigger"
-            variant="outline"
-            onClick={() => open(true)}
-          >
-            <SlidersHorizontal />
-            Filtrlər
-            {activeFilters.length ? " (" + activeFilters.length + ")" : ""}
-          </Button>
           <select
             aria-label="Sıralama"
             value={sort}
             onChange={(e) => {
               order(e.target.value);
-              more(6);
+              more(pageSize);
             }}
           >
             <option value="">Standart sıra</option>
@@ -183,23 +205,16 @@ export function Catalog({
             <button
               onClick={() => {
                 search("");
-                more(6);
+                more(pageSize);
               }}
               aria-label="Axtarışı sil"
             >
               {query} <X />
             </button>
           )}
-          <button className="clearFilters" onClick={clear}>
-            Hamısını təmizlə
-          </button>
         </div>
       )}
-      <div className="catalog">
-        <aside>
-          <h3>Filtrlər</h3>
-          {fieldset}
-        </aside>
+      <div className="catalog catalogFull">
         {unique.length ? (
           <div>
             <Cards rows={unique.slice(0, count)} />
@@ -207,7 +222,7 @@ export function Catalog({
               <Button
                 className="mt-6"
                 variant="outline"
-                onClick={() => more(count + 6)}
+                onClick={() => more(count + pageSize)}
               >
                 Daha çox göstər
               </Button>

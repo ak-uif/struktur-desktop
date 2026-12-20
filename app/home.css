@@ -21,6 +21,99 @@
 .homeHero .copy {
   padding-block: clamp(22px, 3.8vw, 52px);
 }
+.catalogFilterBar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.catalogFilterBar select,
+.catalogFilterBar .catalogMoreFilters {
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+  padding-inline: 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--walnut);
+  font-size: 14px;
+  border: 1px solid var(--line);
+}
+.catalogFilterBar .catalogMoreFilters {
+  width: auto;
+  white-space: nowrap;
+}
+.catalogFilterBar .catalogMoreFilters:hover,
+.catalogFilterBar select:hover {
+  border-color: var(--copper);
+}
+.catalogClearFilters {
+  min-height: 44px;
+  padding-inline: 8px;
+  color: var(--copper);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.catalog.catalogFull {
+  display: block;
+}
+.catalog.catalogFull .cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.filterPanel {
+  max-width: min(640px, calc(100vw - 32px));
+}
+.filterPanel .filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.filterPanel .filters > [data-slot="button"] {
+  grid-column: 1 / -1;
+}
+@media (max-width: 1050px) {
+  .catalogFilterBar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .catalogFilterBar .catalogMoreFilters {
+    width: 100%;
+  }
+}
+@media (max-width: 900px) {
+  .catalog.catalogFull .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .catalogFilterBar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .catalogFilterBar .catalogClearFilters {
+    grid-column: 1 / -1;
+    justify-self: end;
+    min-height: 32px;
+  }
+  .catalog.catalogFull .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .catalogFilterBar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .catalogFilterBar select,
+  .catalogFilterBar .catalogMoreFilters {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+}
 .heroCatalogLink {
   display: inline-flex;
   gap: 7px;
