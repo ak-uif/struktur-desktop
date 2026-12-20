@@ -286,6 +286,9 @@
 .productCard .info .productStock[data-stock="pending"] {
   color: #94501c;
 }
+.productCard .info .productStock[data-stock="unavailable"] {
+  color: #a34b45;
+}
 .productActions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 42px auto;
