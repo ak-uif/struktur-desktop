@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import {
-  Archive, Armchair, ArrowDownUp, ArrowRight, BedDouble, Box, Check,
+  Archive, Armchair, ArrowDownUp, ArrowLeft, ArrowRight, BedDouble, Box, Check,
   ChevronDown, ChevronUp, CircleCheck, CircleX, Clock,
   Gem, Grid2X2, House, Layers, LibraryBig, Palette, Ruler, Shirt, Sofa,
   SlidersHorizontal, Store, TreePine, Wallet, X,
@@ -232,6 +232,7 @@ export function Catalog({
     <>
       <div className="catalogIntro">
         <a className="catalogHome" href="#C01">
+          <ArrowLeft aria-hidden />
           Ana səhifə
         </a>
         <h1>{f.type === "Masa" ? "Masalar" : f.type || "Bütün mebellər"}</h1>
