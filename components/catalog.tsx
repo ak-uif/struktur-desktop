@@ -1,5 +1,11 @@
 import { useRef, useState } from "react";
-import { ArrowRight, SlidersHorizontal, X } from "lucide-react";
+import {
+  Archive, Armchair, ArrowDownUp, ArrowRight, BedDouble, Box, Check,
+  ChevronDown, ChevronUp, CircleCheck, CircleX, Clock,
+  Gem, Grid2X2, House, Layers, LibraryBig, Palette, Ruler, Shirt, Sofa,
+  SlidersHorizontal, Store, TreePine, Wallet, X,
+} from "lucide-react";
+import { Select } from "radix-ui";
 import { RoomHero, RoomTutorial, StoreShowcase } from "./home-details";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -11,6 +17,82 @@ import { Cards, All, Seller, LinkBtn, Notice } from "./common";
 const primaryFilters = ["type", "price", "color", "material", "shop"] as const;
 const priceLimits = ["250", "500", "1000", "1500", "2000"];
 const pageSize = 8;
+type FilterKind = keyof Filter | "sort";
+type FilterOption = { value: string; label: string };
+const allValue = "__all__";
+
+const swatches: Record<string, string> = {
+  Qoz: "#75513b", Ağ: "#fffdf9", Qara: "#292622", Bej: "#d1bda3",
+  Palıd: "#c69a65", Konyak: "#a96837", Krem: "#eadbc3",
+  Yaşıl: "#6d7950", Kərpic: "#ac624c",
+};
+
+function FurnitureIcon({ name }: { name: string }) {
+  if (name === "Masa") return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 7h18l1 4H2zM5 11l-1 9M19 11l1 9" /></svg>;
+  if (name === "Stul") return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 12V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v7M5 12h14v4H5zM7 16l-1 5m11-5 1 5" /></svg>;
+  if (name === "Dolab") return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="4" y="3" width="16" height="17" rx="1"/><path d="M12 3v17m-2-9v2m4-2v2M6 20v2m12-2v2"/></svg>;
+  if (name === "Puf") return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><ellipse cx="12" cy="7" rx="8" ry="4"/><path d="M4 7v10c0 2 3.6 4 8 4s8-2 8-4V7"/></svg>;
+  const Icon = name === "Yataq" ? BedDouble : name === "Kreslo" ? Armchair : name === "Komod" ? Archive : name === "Divan" ? Sofa : name === "Rəf" ? LibraryBig : Grid2X2;
+  return <Icon aria-hidden />;
+}
+
+function FilterIcon({ kind, value }: { kind: FilterKind; value?: string }) {
+  if (kind === "type" && value) return <FurnitureIcon name={value} />;
+  if (kind === "room" && value === "Yemək otağı") return <FurnitureIcon name="Masa" />;
+  if (kind === "color" && value && swatches[value]) {
+    return <i className="filterSwatch" style={{ backgroundColor: swatches[value] }} aria-hidden />;
+  }
+  const Icon = kind === "type" ? Grid2X2
+    : kind === "price" ? Wallet
+    : kind === "color" ? Palette
+    : kind === "shop" ? Store
+    : kind === "sort" ? ArrowDownUp
+    : kind === "room" ? value === "Yataq otağı" ? BedDouble : value === "Qonaq otağı" ? Sofa : value === "İş otağı" ? LibraryBig : House
+    : kind === "stock" ? value === "Mövcuddur" ? CircleCheck : value === "Stokda yoxdur" ? CircleX : value === "Təsdiq gözləyir" ? Clock : Box
+    : kind === "material" ? value === "Ağac" ? TreePine : value === "Parça" ? Shirt : value === "Daş" ? Gem : Layers
+    : Ruler;
+  return <Icon aria-hidden />;
+}
+
+function FilterSelect({ kind, label, placeholder, allLabel = "Hamısı", value, options, onChange }: {
+  kind: FilterKind;
+  label: string;
+  placeholder: string;
+  allLabel?: string;
+  value: string;
+  options: FilterOption[];
+  onChange: (value: string) => void;
+}) {
+  const selectedLabel = options.find((option) => option.value === value)?.label || value;
+  return (
+    <Select.Root value={value || allValue} onValueChange={(newValue) => onChange(newValue === allValue ? "" : newValue)}>
+      <Select.Trigger className="filterSelectTrigger" aria-label={label}>
+        <FilterIcon kind={kind} value={value} />
+        <Select.Value>{value ? selectedLabel : placeholder}</Select.Value>
+        <Select.Icon><ChevronDown aria-hidden /></Select.Icon>
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Content className="filterSelectMenu" position="popper" align="start" sideOffset={6} collisionPadding={12}>
+          <Select.ScrollUpButton className="filterSelectScroll"><ChevronUp aria-hidden /></Select.ScrollUpButton>
+          <Select.Viewport className="filterSelectViewport">
+            <Select.Item className="filterSelectItem filterSelectAll" value={allValue}>
+              <Select.ItemText>{allLabel}</Select.ItemText>
+              <Select.ItemIndicator className="filterSelectCheck"><Check aria-hidden /></Select.ItemIndicator>
+            </Select.Item>
+            {options.map((option) => (
+              <Select.Item key={option.value} className="filterSelectItem" value={option.value}>
+                <FilterIcon kind={kind} value={option.value} />
+                <Select.ItemText>{option.label}</Select.ItemText>
+                <Select.ItemIndicator className="filterSelectCheck"><Check aria-hidden /></Select.ItemIndicator>
+              </Select.Item>
+            ))}
+          </Select.Viewport>
+          <Select.ScrollDownButton className="filterSelectScroll"><ChevronDown aria-hidden /></Select.ScrollDownButton>
+        </Select.Content>
+      </Select.Portal>
+    </Select.Root>
+  );
+}
 export function catalog(f: Filter = {}, q = "") {
   go("C02/" + encodeURIComponent(new URLSearchParams({ ...f, q }).toString()));
 }
@@ -68,7 +150,15 @@ export function Catalog({
   if (sort) unique.sort((a, b) => (a.price - b.price) * Number(sort));
   const extraFilters = activeFilters.filter((key) => !primaryFilters.some((primary) => primary === key));
   function valuesFor(k: keyof Filter) {
-    return Array.from(new Set([...variants.map((x) => x[k]), ...(f[k] ? [f[k]] : [])]));
+    return Array.from(new Set([...variants.map((x) => String(x[k])), ...(f[k] ? [f[k]] : [])])).filter(Boolean);
+  }
+  function choicesFor(k: keyof Filter): FilterOption[] {
+    if (k === "price") {
+      return Array.from(new Set([...priceLimits, ...(f.price ? [f.price] : [])]))
+        .sort((a, b) => Number(a) - Number(b))
+        .map((price) => ({ value: price, label: `${price} ₼-dək` }));
+    }
+    return valuesFor(k).map((value) => ({ value, label: value }));
   }
   const fieldset = (
     <div className="filters">
@@ -76,23 +166,25 @@ export function Catalog({
         <label key={k}>
           {filters[k]}
           {["price", "w", "d", "h"].includes(k) ? (
-            <Input
-              type="number"
-              min={0}
-              placeholder="Maksimum"
-              value={f[k] || ""}
-              onChange={(e) => updateFilter(k, e.target.value)}
-            />
+            <span className="filterNumberField">
+              <FilterIcon kind={k} />
+              <Input
+                type="number"
+                min={0}
+                placeholder="Maksimum"
+                value={f[k] || ""}
+                onChange={(e) => updateFilter(k, e.target.value)}
+              />
+            </span>
           ) : (
-            <select
+            <FilterSelect
+              kind={k}
+              label={filters[k]}
+              placeholder="Hamısı"
               value={f[k] || ""}
-              onChange={(e) => updateFilter(k, e.target.value)}
-            >
-              <option value="">Hamısı</option>
-              {valuesFor(k).map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
+              options={choicesFor(k)}
+              onChange={(value) => updateFilter(k, value)}
+            />
           )}
         </label>
       ))}
@@ -146,19 +238,15 @@ export function Catalog({
       </div>
       <section className="catalogFilterBar" aria-label="Əsas filtrlər">
         {primaryFilters.map((k) => (
-          <select
+          <FilterSelect
             key={k}
-            aria-label={k === "price" ? "Maksimum qiymət" : filters[k]}
+            kind={k}
+            label={k === "price" ? "Maksimum qiymət" : filters[k]}
+            placeholder={k === "price" ? "Qiymət" : filters[k]}
             value={f[k] || ""}
-            onChange={(event) => updateFilter(k, event.target.value)}
-          >
-            <option value="">{k === "price" ? "Qiymət" : filters[k]}</option>
-            {k === "price"
-              ? Array.from(new Set([...priceLimits, ...(f.price ? [f.price] : [])]))
-                  .sort((a, b) => Number(a) - Number(b))
-                  .map((price) => <option key={price} value={price}>{price} ₼-dək</option>)
-              : valuesFor(k).map((value) => <option key={value}>{value}</option>)}
-          </select>
+            options={choicesFor(k)}
+            onChange={(value) => updateFilter(k, value)}
+          />
         ))}
         <Button
           ref={filterTrigger}
@@ -176,18 +264,18 @@ export function Catalog({
       <div className="resultBar">
         <span role="status">{unique.length} nəticə</span>
         <div>
-          <select
-            aria-label="Sıralama"
+          <FilterSelect
+            kind="sort"
+            label="Sıralama"
+            placeholder="Standart sıra"
+            allLabel="Standart sıra"
             value={sort}
-            onChange={(e) => {
-              order(e.target.value);
+            options={[{ value: "1", label: "Ucuzdan bahaya" }, { value: "-1", label: "Bahadan ucuza" }]}
+            onChange={(value) => {
+              order(value);
               more(pageSize);
             }}
-          >
-            <option value="">Standart sıra</option>
-            <option value="1">Ucuzdan bahaya</option>
-            <option value="-1">Bahadan ucuza</option>
-          </select>
+          />
         </div>
       </div>
       {(activeFilters.length > 0 || query.trim()) && (
