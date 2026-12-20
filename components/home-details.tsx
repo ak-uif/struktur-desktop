@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   ScanLine,
   Mail,
+  Phone,
   MapPin,
   Store,
 } from "lucide-react";
@@ -147,9 +148,14 @@ export function BuyerFooter() {
             Bakı və Abşeronda yerli mebeli tapın, ölçüləri müqayisə edin və
             otağınızda görün.
           </p>
-          <a className="footerContact" href="#C13">
-            <Mail aria-hidden /> Bizə yazın <ArrowUpRight aria-hidden />
-          </a>
+          <address className="footerContacts">
+            <a className="footerContact" href="mailto:struktur@gmail.com">
+              <Mail aria-hidden /> struktur@gmail.com
+            </a>
+            <a className="footerContact" href="tel:+994553220419">
+              <Phone aria-hidden /> +994 55 322 04 19
+            </a>
+          </address>
         </div>
         <nav className="footerLinks" aria-label="Alıcı keçidləri">
           <h2>Kəşf et</h2>

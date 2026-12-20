@@ -384,18 +384,22 @@
 @media (max-width: 560px) {
   .storeGrid { grid-template-columns: minmax(0, 1fr); }
 }
+.footerContacts {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  margin-top: 12px;
+  font-style: normal;
+}
 .footerBrand .footerContact {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 9px;
-  margin-top: 12px;
-  border: 1px solid #94735d;
-  border-radius: 6px;
-  font-size: 12px;
+  gap: 8px;
+  font-size: 13px;
 }
 .footerContact:hover {
-  background: #ffffff12;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .footerContact svg {
   width: 15px;
