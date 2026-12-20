@@ -3,14 +3,19 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Slider } from "@astryxdesign/core/Slider";
 import { Theme, defineTheme } from "@astryxdesign/core/theme";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { Dialog } from "radix-ui";
 import {
   Camera,
+  ChevronsLeftRight,
   MoveUpRight,
   Pause,
   Play,
+  CirclePlay,
   RotateCcw,
   Ruler,
   ScanLine,
+  X,
 } from "lucide-react";
 import { LinkBtn } from "./common";
 
@@ -100,6 +105,62 @@ function FilmPlan() {
 }
 
 export function RoomTutorial() {
+  const comparison = useRef<HTMLElement>(null);
+  const [split, setSplit] = useState(37);
+
+  return (
+    <section className="roomTutorial" aria-labelledby="tutorial-title">
+      <figure className="roomComparison" ref={comparison}>
+        <Image src="/tutorial/room-walkthrough.webp" alt="Mebellə dizayn edilmiş otaq" fill sizes="(max-width: 700px) 90vw, 60vw" unoptimized className="comparisonAfter" />
+        <Image src="/tutorial/room-before.png" alt="Mebelsiz otaq" fill sizes="(max-width: 700px) 90vw, 60vw" unoptimized className="comparisonBefore" />
+        <b className="comparisonLabel comparisonLabelBefore">Əvvəl</b>
+        <b className="comparisonLabel comparisonLabelAfter">Sonra</b>
+        <i className="comparisonDivider" aria-hidden="true">
+          <ChevronsLeftRight />
+        </i>
+        <input
+          type="range"
+          className="comparisonRange"
+          aria-label="Əvvəl və sonra otaq görünüşünü müqayisə et"
+          aria-valuetext={`Əvvəl ${split}%, sonra ${100 - split}%`}
+          min={0}
+          max={100}
+          value={split}
+          onChange={(event) => {
+            const value = Number(event.target.value);
+            setSplit(value);
+            comparison.current?.style.setProperty("--comparison-split", `${value}%`);
+          }}
+        />
+      </figure>
+      <article className="tutorialIntro">
+        <h2 id="tutorial-title">Mebel otağınızda necə görünəcək?</h2>
+        <p>Şəkli sürüşdürün və fərqi görün.</p>
+        <LinkBtn to="A01/scan">
+          <ScanLine /> Otağı skan et
+        </LinkBtn>
+        <Dialog.Root>
+          <Dialog.Trigger className="tutorialWatch">
+            <CirclePlay aria-hidden /> Necə işləyir? · 15 san
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="tutorialDialogOverlay" />
+            <Dialog.Content className="tutorialDialog">
+              <header className="tutorialDialogHeader">
+                <Dialog.Title>Otağınızı yenidən dizayn edin</Dialog.Title>
+                <Dialog.Close aria-label="Bağla"><X aria-hidden /></Dialog.Close>
+              </header>
+              <Dialog.Description className="sr-only">Otağın çəkilişdən 3D gəzintiyə keçidini göstərən 15 saniyəlik tutorial.</Dialog.Description>
+              <RoomTutorialFilm />
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </article>
+    </section>
+  );
+}
+
+function RoomTutorialFilm() {
   const stage = useRef<HTMLDivElement>(null);
   const time = useRef(0);
   const command = useRef<
@@ -210,14 +271,6 @@ export function RoomTutorial() {
         : "Oynat";
 
   return (
-    <section className="roomTutorial" aria-labelledby="tutorial-title">
-      <div className="tutorialIntro">
-        <h2 id="tutorial-title">Otağınızı yenidən dizayn edin</h2>
-        <p>Bir otağın çəkilişdən 3D gəzintiyə keçidinə baxın.</p>
-        <LinkBtn to="A01/scan">
-          <ScanLine /> Öz otağımı qur
-        </LinkBtn>
-      </div>
       <div className="roomFilm" aria-label="15 saniyəlik otaq tutorialı">
         <div className="filmStage" ref={stage}>
           <div className="filmCapture" aria-hidden="true">
@@ -286,6 +339,5 @@ export function RoomTutorial() {
           ))}
         </div>
       </div>
-    </section>
   );
 }
