@@ -4,6 +4,15 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  ArrowLeftRight,
+  ArrowUpDown,
+  MoveDiagonal,
+  CircleCheck,
+  CircleX,
+  ChevronRight,
+  FileText,
+  Layers,
+  ScanLine,
   Clock,
   MapPin,
   Plus,
@@ -37,10 +46,12 @@ import {
   LinkBtn,
   Field,
   form,
+  money,
+  productModel,
 } from "./common";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { catalog, FilterSelect } from "./catalog";
+import { catalog, FilterSelect, swatches } from "./catalog";
 import { storefrontFor } from "@/lib/storefronts";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Measurements } from "./measurements";
@@ -57,7 +68,10 @@ export function ProductView() {
       </Notice>
     );
   const color = p.colors[variant] || p.color;
-  const { price, stock: status, updated } = option(p, color);
+  const selected = option(p, color);
+  const { price, stock: status } = selected;
+  const stockKind = status === stocks[0] ? "available" : status === stocks[1] ? "pending" : "unavailable";
+  const StockIcon = stockKind === "available" ? CircleCheck : stockKind === "pending" ? Clock : CircleX;
   const route = p.id + "/" + variant;
   const picture = (
     <div
@@ -70,25 +84,27 @@ export function ProductView() {
   );
   return (
     <>
-      <div className="trail">
-        <button onClick={() => go("C02")}>Mebellər</button> /{" "}
-        <button onClick={() => catalog({ type: p.type })}>{p.type}</button> /{" "}
-        {p.name}
-      </div>
-      <div className="split">
+      <nav className="trail productTrail" aria-label="Səhifə keçidləri">
+        <a href="#C02" className="catalogHome"><ArrowLeft aria-hidden /> Mebellər</a>
+        <ChevronRight aria-hidden />
+        <button onClick={() => catalog({ type: p.type })}>{p.type}</button>
+        <ChevronRight aria-hidden />
+        <span aria-current="page">{productModel(p)}</span>
+      </nav>
+      <div className="split productDetailLayout">
         <div>
           <div className="relative">
             <button
-              className="w-full"
+              className="productPhotoButton"
               aria-label="Şəkli böyüt"
               onClick={() => setZoom(true)}
             >
               {picture}
-              <ZoomIn className="absolute bottom-5 right-5" />
+              <span className="productZoomIcon"><ZoomIn aria-hidden /></span>
             </button>
             <Save x={p} />
           </div>
-          <div className="thumbs">
+          <div className="thumbs productThumbnails">
             {Array.from({ length: Math.max(p.photos.length, 1) }, (_, i) => (
               <button
                 key={i}
@@ -96,45 +112,60 @@ export function ProductView() {
                 aria-pressed={image === i}
                 onClick={() => select(i)}
               >
-                <Photo x={p} index={i} />
+                <div className={"hue" + (color === "Ağ" ? 1 : color === "Qara" ? 2 : 0)}><Photo x={p} index={i} /></div>
               </button>
             ))}
-            <button onClick={() => setZoom(true)}>Detal</button>
+            <button className="productDetailThumb" onClick={() => setZoom(true)}>
+              <span className={"productDetailCrop hue" + (color === "Ağ" ? 1 : color === "Qara" ? 2 : 0)}><Photo x={p} index={image} /></span>
+              <span>Detal</span>
+            </button>
             <Measurements x={p} />
-            <button onClick={() => go("A01/" + p.id + "/" + variant)}>
+            <button onClick={() => {
+              setRoom({ ...room, ids: [p.id] });
+              go("A01/" + p.id + "/" + variant);
+            }}>
+              <ScanLine aria-hidden />
               3D otaqda gör
             </button>
           </div>
         </div>
-        <div className="stack productcopy">
-          <h2>{p.name}</h2>
-          <div className="row">
-            <button className="under" onClick={() => go("C07/" + p.sid)}>
+        <div className="stack productcopy productDetailCopy">
+          <h1>{p.name}</h1>
+          <div className="row productSellerRow">
+            <Store aria-hidden />
+            <a className="under" href={"#C07/" + p.sid}>
               {p.shop}
-            </button>
+            </a>
             <small>{p.code}</small>
           </div>
-          <h3>{price} ₼</h3>
-          <span>
-            {status} · {updated}
+          <h3 className="productDetailPrice">{money(price)}</h3>
+          <span className="productDetailStock" data-stock={stockKind}>
+            <StockIcon aria-hidden /> {status}
           </span>
-          <b>Rəng · {color}</b>
-          <div className="row">
+          <div className="productColorSection">
+          <b>Rəng</b>
+          <div className="row productColorChoices">
             {p.colors.map((c, i) => (
               <button
-                className="chip"
+                className="productColorOption"
                 key={c}
                 aria-pressed={variant === i}
                 onClick={() => choose(i)}
               >
-                {c}
+                <i style={{ backgroundColor: swatches[c] || "#c9b79f" }} aria-hidden />
+                <span>{c}</span>
               </button>
             ))}
           </div>
-          <p>
-            {p.size} · {p.material}
-          </p>
+          </div>
+          <dl className="productDimensions">
+            <div><ArrowLeftRight aria-hidden /><div><dt>En</dt><dd>{p.w} sm</dd></div></div>
+            <div><MoveDiagonal aria-hidden /><div><dt>Dərinlik</dt><dd>{p.d} sm</dd></div></div>
+            <div><ArrowUpDown aria-hidden /><div><dt>Hündürlük</dt><dd>{p.h} sm</dd></div></div>
+            <div><Layers aria-hidden /><div><dt>Material</dt><dd>{p.material}</dd></div></div>
+          </dl>
           <Button
+            className="productInquiryButton"
             onClick={() =>
               go(
                 (status === stocks[2]
@@ -152,8 +183,8 @@ export function ProductView() {
               : "Stok və qiyməti soruş"}
             <ArrowRight />
           </Button>
-          <div className="row">
-            <AddToCart x={option(p, color)} />
+          <div className="productPurchases">
+            <AddToCart x={selected} />
             <Button
               variant="outline"
               onClick={() => {
@@ -164,13 +195,13 @@ export function ProductView() {
               <Box />
               3D otaqda gör
             </Button>
-            <Compare id={p.id} />
           </div>
+          <Compare id={p.id} />
         </div>
       </div>
-      <div className="specs box">
+      <div className="specs box productDetailSpecs">
         <div>
-          <b>Məhsul haqqında</b>
+          <b><FileText aria-hidden /> Məhsul haqqında</b>
           <p>{p.desc}</p>
         </div>
         <div>

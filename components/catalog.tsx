@@ -21,7 +21,7 @@ type FilterKind = keyof Filter | "sort" | "area";
 type FilterOption = { value: string; label: string };
 const allValue = "__all__";
 
-const swatches: Record<string, string> = {
+export const swatches: Record<string, string> = {
   Qoz: "#75513b", Ağ: "#fffdf9", Qara: "#292622", Bej: "#d1bda3",
   Palıd: "#c69a65", Konyak: "#a96837", Krem: "#eadbc3",
   Yaşıl: "#6d7950", Kərpic: "#ac624c",
