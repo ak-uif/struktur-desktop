@@ -23,11 +23,12 @@ import {
 import { Button } from "./ui/button";
 import { Brand, Field, LinkBtn, Photo, Title, form } from "./common";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 const auth: Record<string, [string, string]> = {
-  L01: ["Hesaba giriş", "Daxil ol"],
+  L01: ["Daxil ol", "Daxil ol"],
   L02: ["Hesab yarat", "Davam et"],
   L03: ["E-poçtu təsdiqlə", "Təsdiqlə"],
-  L04: ["Şifrəni unutmusunuz?", "Bərpaya keç"],
+  L04: ["Şifrəni bərpa et", "Davam et"],
   L05: ["Yeni şifrə", "Şifrəni yenilə"],
   L06: ["Mağaza girişi", "Panelə daxil ol"],
   L07: ["Mağaza müraciəti", "Müraciəti göndər"],
@@ -67,7 +68,7 @@ function MerchantLogin() {
       );
       return;
     }
-    if (save({ sid: manual ? emailIndex : shopIndex })) go("S01");
+    if (save({ sid: manual ? emailIndex : shopIndex, merchantActive: true })) go("S01");
   }
 
   return (
@@ -84,8 +85,8 @@ function MerchantLogin() {
             <span className="loginMark">
               <Store aria-hidden />
             </span>
-            <h1>Mağaza girişi</h1>
-            <p>Mağaza seçin və idarəetmə panelini sınayın.</p>
+            <h1>Mağaza panelinə daxil ol</h1>
+            <p>Demo mağaza seçin və ya nümunə iş e-poçtu ilə daxil olun.</p>
           </div>
           <fieldset className="loginStores">
             <legend>Demo mağaza seçin</legend>
@@ -123,7 +124,7 @@ function MerchantLogin() {
                 setVisible(false);
               }}
             >
-              <LockKeyhole aria-hidden /> E-poçtla giriş{" "}
+              <LockKeyhole aria-hidden /> E-poçtla daxil ol{" "}
               <ChevronDown aria-hidden />
             </button>
             <div
@@ -160,7 +161,7 @@ function MerchantLogin() {
                     id="shop-password"
                     type={visible ? "text" : "password"}
                     name="password"
-                    defaultValue="demo123"
+                    placeholder="Ən azı 6 simvol"
                     minLength={6}
                     required={manual}
                     disabled={!manual}
@@ -177,6 +178,7 @@ function MerchantLogin() {
                 </div>
               </div>
               <a href="#L04/shop">Şifrəni unutdum</a>
+              <small>Demo rejimi · Həqiqi şifrənizi daxil etməyin.</small>
             </div>
           </div>
           <Button className="loginSubmit">
@@ -187,7 +189,7 @@ function MerchantLogin() {
             <a href="#L07">
               Mağazanızı əlavə edin <ChevronRight aria-hidden />
             </a>
-            {data.application && <a href="#L08">Müraciətin statusu</a>}
+            {data.application && <small role="status">Müraciət: {data.application} · yoxlamadadır</small>}
           </div>
         </form>
         <aside className="loginPreview" aria-label="Mağaza panelinin önbaxışı">
@@ -240,26 +242,47 @@ export function Auth() {
 }
 
 function AccountAuth() {
-  const { screen: s, arg, save, data } = useDemo();
+  const { screen, arg, detail, save, data } = useDemo();
+  const s = screen === "L02" && arg === "verify" ? "L03"
+    : screen === "L04" && detail === "reset" ? "L05" : screen;
   const [title, cta] = auth[s];
   const seller = ["L06", "L07", "L08"].includes(s) || arg === "shop";
   const login = seller ? "L06" : "L01";
   const a = data.account;
+  const [privacy, setPrivacy] = useState(false);
+  const [error, setError] = useState("");
   function submit(e: React.FormEvent<HTMLFormElement>) {
     const f = form(e);
+    setError("");
+    if ((s === "L02" || s === "L05") && f.password !== f.repeat) {
+      setError("Şifrələr eyni deyil.");
+      return;
+    }
+    if (s === "L02" && f.name.trim().length < 2) {
+      setError("Ad və soyadınızı düzgün daxil edin.");
+      return;
+    }
     if (s === "L07") {
-      if (save({ application: f.name })) go("L08");
+      if (f.phone.replace(/\D/g, "").length < 9 || !f.name.trim() || !f.address.trim() || !f.owner.trim()) {
+        setError("Mağaza məlumatlarını və əlaqə nömrəsini düzgün daxil edin.");
+        return;
+      }
+      if (save({ application: f.name.trim(), applicationDetails: {
+        name: f.name.trim(), address: f.address.trim(), phone: f.phone.trim(),
+        email: f.email.trim(), count: f.count, owner: f.owner.trim(),
+      } })) {
+        toast.success("Müraciətiniz göndərildi");
+        go("L06");
+      }
       return;
     }
     if (s === "L04") return go(seller ? "L05/shop" : "L05");
-    if (s === "L05" && f.password !== f.repeat)
-      return toast.error("Şifrələr eyni deyil.");
     if (s === "L05" || s === "L08") {
       if (s === "L05") toast.success("Şifrə yeniləmə sınağı tamamlandı.");
-      return go(login);
+      return go(seller && data.merchantActive ? "S08" : login);
     }
     if (s === "L03" && f.code !== "123456")
-      return toast.error("Demo kodu 123456-dır.");
+      return setError("Demo kodu 123456-dır.");
     if (
       save({
         account: {
@@ -290,42 +313,38 @@ function AccountAuth() {
         <button onClick={() => go()}>← Ana səhifə</button>
       </div>
       <div className="authbody">
-        <form className="stack" onSubmit={submit}>
+        <form className="stack accountAuthForm" onSubmit={submit}>
           <h2>{title}</h2>
           <small>
             Demo rejimi · Yalnız nümunə məlumatlardan istifadə edin. Şifrə
             saxlanılmır, e-poçt göndərilmir.
           </small>
-          {s === "L02" && <Field name="name" label="Ad və soyad" />}
+          {s === "L02" && (
+            <label>Ad və soyad<input name="name" autoComplete="name" required minLength={2} placeholder="Ad və soyad" /></label>
+          )}
           {s === "L07" && (
             <>
               <Field label="Mağaza adı" name="name" />
-              <Field label="Ünvan" />
-              <Field label="Əlaqə nömrəsi" type="tel" />
-              <Field label="Məhsul sayı" type="number" />
+              <Field label="Əlaqələndirici şəxs" name="owner" />
+              <Field label="Mağazanın ünvanı" name="address" />
+              <label>Əlaqə nömrəsi<input name="phone" type="tel" autoComplete="tel" placeholder="+994 XX XXX XX XX" required /></label>
+              <Field label="Təxmini məhsul sayı" name="count" type="number" />
             </>
           )}
           {["L01", "L02", "L04", "L07"].includes(s) && (
-            <Field
-              label={seller ? "İş e-poçtu" : "E-poçt"}
-              name="email"
-              type="email"
-              value={a.email}
-            />
+            <label>{seller ? "İş e-poçtu" : "E-poçt"}
+              <input name="email" type="email" autoComplete={s === "L01" ? "username" : "email"}
+                defaultValue={s === "L01" || s === "L02" ? a.email : ""} placeholder="ad@example.com" required />
+            </label>
           )}
           {["L01", "L02", "L05"].includes(s) && (
-            <Field
-              label={s === "L05" ? "Yeni şifrə" : "Şifrə (ən azı 6 simvol)"}
-              name="password"
-              type="password"
-              value={s === "L01" ? "demo123" : ""}
-            />
+            <AuthPassword name="password" label={s === "L05" ? "Yeni şifrə" : "Şifrə"} current={s === "L01"} />
           )}
-          {s === "L05" && (
-            <Field label="Şifrəni təkrarla" name="repeat" type="password" />
+          {(s === "L05" || s === "L02") && (
+            <AuthPassword label="Şifrəni təkrarla" name="repeat" />
           )}
           {s === "L03" && (
-            <Field label="6 rəqəmli kod · Demo 123456" name="code" />
+            <label>6 rəqəmli kod<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="123456" required /><small>Demo kodu: 123456</small></label>
           )}
           {s === "L08" && (
             <>
@@ -333,6 +352,12 @@ function AccountAuth() {
               <p>Test müraciəti yoxlamadadır.</p>
             </>
           )}
+          {(s === "L02" || s === "L07") && (
+            <section className="authConsent"><label><input type="checkbox" required name="terms" /> Demo istifadə şərtlərini oxudum və qəbul edirəm.</label>
+              <button type="button" className="under" onClick={() => setPrivacy(true)}>Məxfilik və şərtlər</button>
+            </section>
+          )}
+          {error && <p className="loginError" role="alert">{error}</p>}
           <Button>{cta}</Button>
           <div className="row">
             {s === "L01" ? (
@@ -353,15 +378,31 @@ function AccountAuth() {
             ) : (
               <button
                 type="button"
-                onClick={() => go(s === "L03" ? "L02" : login)}
+                onClick={() => go(s === "L03" ? "L02" : seller && data.merchantActive ? "S08" : login)}
               >
-                {s === "L03" ? "E-poçtu dəyiş" : "Girişə qayıt"}
+                {s === "L03" ? "E-poçtu dəyiş" : seller && data.merchantActive ? "Panelə qayıt" : "Daxil ol"}
               </button>
             )}
           </div>
         </form>
+        <PrivacyDialog open={privacy} onOpenChange={setPrivacy} />
       </div>
     </div>
+  );
+}
+function AuthPassword({ name, label, current = false }: { name: string; label: string; current?: boolean }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <section className="loginField">
+      <label htmlFor={"auth-" + name}>{label}</label>
+      <div className="loginPassword">
+        <input id={"auth-" + name} name={name} type={visible ? "text" : "password"}
+          autoComplete={current ? "current-password" : "new-password"} minLength={6} required placeholder="Ən azı 6 simvol" />
+        <button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? "Şifrəni gizlət" : "Şifrəni göstər"} aria-controls={"auth-" + name}>
+          {visible ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+        </button>
+      </div>
+    </section>
   );
 }
 export function Profile() {
@@ -406,7 +447,7 @@ export function Profile() {
     { to: "C05", label: "Seçilmişlər", icon: Heart, count: data.saved.length },
     { to: "A01/scan", label: "Otağı skan et", icon: ScanLine },
     { to: "C13", label: "Dəstək", icon: LifeBuoy },
-    { to: "L06", label: "Mağaza girişi", icon: Store },
+    { to: data.merchantActive ? "S01" : "L06", label: data.merchantActive ? "Mağaza paneli" : "Mağaza girişi", icon: Store },
   ];
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -432,7 +473,7 @@ export function Profile() {
         </div>
         {!account.active && (
           <LinkBtn to="L01">
-            Hesaba giriş <ArrowRight aria-hidden />
+            Daxil ol <ArrowRight aria-hidden />
           </LinkBtn>
         )}
       </div>
@@ -552,8 +593,40 @@ const faq = [
     "Önbaxış nümunədir. Alışdan əvvəl ölçüləri mağaza ilə yoxlayın.",
   ],
 ];
+const merchantFaq = [
+  ["Məhsulu necə əlavə edə bilərəm?", "Paneldə Yeni məhsul bölməsindən şəkil, ölçü, qiymət və stok məlumatlarını daxil edin."],
+  ["Stok və qiyməti necə yeniləyim?", "Qiymət və stok bölməsində müvafiq məhsulu dəyişin və yadda saxlayın."],
+  ["Alıcının sorğusuna necə cavab verim?", "Sorğular bölməsində Cavab yaz düyməsini seçin, stok, qiymət, çatdırılma və cavabınızı qeyd edin."],
+  ["Sorğu satış hesab olunurmu?", "Xeyr. Sorğu məhsulun mövcudluğu və qiymətini dəqiqləşdirmək üçündür. Demo versiyada sifariş və ödəniş yoxdur."],
+];
+function PrivacyText() {
+  return (
+    <section className="stack privacyText">
+      <h3>İstifadə şərtləri</h3>
+      <p>Qiymətlər, mağazalar və sorğular nümunədir. Sifariş və ödəniş qəbul edilmir.</p>
+      <h3>Məxfilik</h3>
+      <p>Demo məlumatları bu brauzerdə saxlanılır. Həqiqi şəxsi məlumatları və şifrələri daxil etməyin.</p>
+      <h3>Foto istifadəsi</h3>
+      <p>Yalnız istifadə icazəniz olan fotoları seçin. Otaq fotosu yaddaşda, məhsul fotoları brauzerdə qalır.</p>
+      <h3>Brauzer yaddaşı</h3>
+      <p>Siyahıları və test sorğularını silmək üçün saytın brauzer məlumatlarını təmizləyin.</p>
+    </section>
+  );
+}
+function PrivacyDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="panel max-h-[90vh] overflow-y-auto sm:max-w-xl" aria-describedby={undefined}>
+        <DialogTitle>Məxfilik və istifadə şərtləri</DialogTitle>
+        <PrivacyText />
+        <Button type="button" onClick={() => onOpenChange(false)}>Bağla</Button>
+      </DialogContent>
+    </Dialog>
+  );
+}
 export function Support({ seller = false }: { seller?: boolean }) {
   const { data, save, screen } = useDemo();
+  const [privacy, setPrivacy] = useState(false);
   if (screen === "C14")
     return (
       <>
@@ -562,26 +635,7 @@ export function Support({ seller = false }: { seller?: boolean }) {
           sub="Prototip üçün məlumat"
         />
         <div className="box stack">
-          <h3>İstifadə şərtləri</h3>
-          <p>
-            Qiymətlər, mağazalar və sorğular nümunədir. Sifariş və ödəniş qəbul
-            edilmir.
-          </p>
-          <h3>Məxfilik siyasəti</h3>
-          <p>
-            Bu brauzerin istifadəçiləri eyni demo məlumatlarını görür. Şəxsi
-            məlumat daxil etməyin.
-          </p>
-          <h3>Foto istifadəsi və razılıq</h3>
-          <p>
-            Yalnız istifadə icazəniz olan fotoları seçin. Otaq fotosu səhifə
-            yenilənənə qədər yaddaşda, məhsul fotoları isə brauzerdə qalır.
-          </p>
-          <h3>Kukilər və yaddaş</h3>
-          <p>
-            Siyahıları və test sorğularını silmək üçün bu saytın brauzer
-            məlumatlarını təmizləyin.
-          </p>
+          <PrivacyText />
           <LinkBtn to="C01">Bağla</LinkBtn>
         </div>
       </>
@@ -594,19 +648,19 @@ export function Support({ seller = false }: { seller?: boolean }) {
           sub="STRUKTUR yerli mağazaların mebellərini ölçü və qiymət üzrə müqayisə etməyə kömək edir."
         />
       )}
-      <div className="pair">
-        <div className="box stack">
+      <div className="pair supportLayout">
+        <section className="box stack supportFaq">
           <h3>Tez-tez verilən suallar</h3>
-          {faq.map(([q, a]) => (
+          {(seller ? merchantFaq : faq).map(([q, a]) => (
             <details key={q}>
-              <summary>{q}</summary>
+              <summary>{q}<ChevronDown aria-hidden /></summary>
               <p>{a}</p>
             </details>
           ))}
-          <LinkBtn to="C14" outline>
+          <Button type="button" variant="outline" onClick={() => setPrivacy(true)}>
             Məxfilik və şərtlər
-          </LinkBtn>
-        </div>
+          </Button>
+        </section>
         <form
           className="box stack"
           onSubmit={(e) => {
@@ -636,6 +690,7 @@ export function Support({ seller = false }: { seller?: boolean }) {
           <Button>Test müraciəti yarat</Button>
         </form>
       </div>
+      <PrivacyDialog open={privacy} onOpenChange={setPrivacy} />
     </>
   );
 }

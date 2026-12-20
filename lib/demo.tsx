@@ -10,6 +10,7 @@ import type { Design } from "./space";
 import type { Shot } from "./capture";
 import { items, shops } from "./catalog";
 import { titles } from "./screens";
+import { normalizeRoute } from "./navigation";
 import { toast } from "sonner";
 export const stocks = ["Mövcuddur", "Təsdiq gözləyir", "Stokda yoxdur"];
 export const storeList = shops.map((name, i) => ({
@@ -122,12 +123,14 @@ const initial = {
   products,
   stores: storeList,
   sid: 0,
+  merchantActive: false,
   saved: [] as number[],
   compare: [] as number[],
   cart: [] as CartLine[],
   requests: sample,
   account: { name: "", email: "", active: false, notify: true },
   application: "",
+  applicationDetails: null as null | { name: string; address: string; phone: string; email: string; count: string; owner: string },
   tickets: [] as string[],
 };
 type Data = typeof initial;
@@ -159,7 +162,7 @@ function read(): Data {
   return initial;
 }
 export function go(path = "C01") {
-  const hash = "#" + path;
+  const hash = "#" + normalizeRoute(path);
   if (location.hash === hash) window.scrollTo(0, 0);
   else location.hash = hash;
 }
@@ -177,9 +180,8 @@ export function useModel() {
     () => location.hash.slice(1),
     () => "",
   );
-  const [code, arg, detail] = hash.split("/");
-  const screen =
-    code === "catalog" ? "C02" : code === "saved" ? "C05" : code || "C01";
+  const normalized = normalizeRoute(hash);
+  const [screen, arg, detail, mode] = normalized.split("/");
   const [data, set] = useState(initial);
   const [ready, mark] = useState(false);
   const [scan, setScan] = useState<{
@@ -213,6 +215,9 @@ export function useModel() {
   useEffect(() => {
     document.title = (titles[screen] || "STRUKTUR") + " · STRUKTUR";
   }, [screen]);
+  useEffect(() => {
+    if (hash && hash !== normalized) history.replaceState(null, "", "#" + normalized);
+  }, [hash, normalized]);
   function save(patch: Partial<Data>) {
     const next = { ...data, ...patch };
     try {
@@ -281,6 +286,7 @@ export function useModel() {
     screen,
     arg,
     detail,
+    mode,
     all,
     live,
     mine,

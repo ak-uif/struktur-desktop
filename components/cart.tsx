@@ -65,7 +65,7 @@ export function Cart() {
                       {product && available && product.stock === stocks[1] && (
                         <>
                           <small>{product.stock}</small>
-                          <a href={`#C08/${id}/${variant}`}>Stoku soruş</a>
+                          <a href={`#C03/${id}/${variant}/inquiry`}>Stoku soruş</a>
                         </>
                       )}
                     </div>

@@ -144,14 +144,6 @@ export function BuyerFooter() {
             Bakı və Abşeronda yerli mebeli tapın, ölçüləri müqayisə edin və
             otağınızda görün.
           </p>
-          <address className="footerContacts">
-            <a className="footerContact" href="mailto:struktur@gmail.com">
-              <Mail aria-hidden /> struktur@gmail.com
-            </a>
-            <a className="footerContact" href="tel:+994553220419">
-              <Phone aria-hidden /> +994 55 322 04 19
-            </a>
-          </address>
         </div>
         <nav className="footerLinks" aria-label="Alıcı keçidləri">
           <h2>Kəşf et</h2>
@@ -172,7 +164,15 @@ export function BuyerFooter() {
         </nav>
       </div>
       <div className="footerBar">
-        <a href="#P01">Ekran xəritəsi</a>
+        <address className="footerContacts">
+          <a className="footerContact" href="mailto:struktur@gmail.com">
+            <Mail aria-hidden /> struktur@gmail.com
+          </a>
+          <a className="footerContact" href="tel:+994553220419">
+            <Phone aria-hidden /> +994 55 322 04 19
+          </a>
+        </address>
+        <small>© STRUKTUR</small>
         <button type="button" onClick={backToTop}>
           Yuxarı qayıt <ArrowUp aria-hidden />
         </button>

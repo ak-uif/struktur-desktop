@@ -7,7 +7,6 @@ import {
   Tags,
   MessagesSquare,
   Store,
-  Settings,
   LifeBuoy,
   LogOut,
   Menu,
@@ -39,7 +38,8 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { toast } from "sonner";
 import { Support } from "./profile";
-const pages = ["S01", "S02", "S03", "S05", "S06", "S08", "S09", "S10"];
+import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
+const pages = ["S01", "S02", "S03", "S05", "S06", "S08", "S10"];
 const icons = [
   LayoutDashboard,
   Package,
@@ -47,7 +47,6 @@ const icons = [
   Tags,
   MessagesSquare,
   Store,
-  Settings,
   LifeBuoy,
 ];
 const labels = [
@@ -56,17 +55,18 @@ const labels = [
   "Yeni məhsul",
   "Qiymət və stok",
   "Sorğular",
-  "Mağaza profilim",
-  "Parametrlər",
+  "Profil və parametrlər",
   "Dəstək",
 ];
 export function Merchant() {
-  const { screen, data, shop, inbox, mine, arg, detail } = useDemo();
+  const { screen, data, shop, inbox, mine, arg, save } = useDemo();
+  const [mobileMenu, setMobileMenu] = useState(screen === "S01" && arg === "menu");
+  const [answer, setAnswer] = useState(screen === "S06" && /^\d+$/.test(arg || "") ? Number(arg) : null);
   const unread = inbox.filter((x) => !x.reply && !x.closed).length;
   const index = pages.indexOf(screen);
   const section =
     (
-      { S04: "S02", S07: "S06", S11: "S05", S12: "S06" } as Record<
+      { S03: arg ? "S02" : "S03" } as Record<
         string,
         string
       >
@@ -79,7 +79,7 @@ export function Merchant() {
           <button
             key={code}
             aria-current={section === code ? "page" : undefined}
-            onClick={() => go(code)}
+            onClick={() => { setMobileMenu(false); go(code); }}
           >
             <Icon />
             {labels[i]}
@@ -87,23 +87,18 @@ export function Merchant() {
           </button>
         );
       })}
-      <button onClick={() => go("L06")}>
+      <button onClick={() => { if (save({ merchantActive: false })) go("L06"); }}>
         <LogOut />
         Çıxış
       </button>
     </nav>
   );
-  const updated = mine.find((x) => x.id === Number(arg)) || mine[0];
-  const last = option(updated, updated.colors[Number(detail) || 0]);
   return (
     <div className="dashboard">
       <div className="rail">
-        <Brand />
+        <Brand to="S01" />
         <small>Mağaza paneli</small>
         {menu}
-        <button className="under" onClick={() => go("P01")}>
-          Ekran xəritəsi
-        </button>
       </div>
       <div className="desk">
         <div className="topline">
@@ -112,38 +107,27 @@ export function Merchant() {
             <small>　/　{shop.city}</small>
           </div>
           <div className="row desktop">
-            <button onClick={() => go("C07/" + data.sid)}>Vitrinə bax ↗</button>
+            <button onClick={() => { if (save({ merchantActive: true })) go("C07/" + data.sid); }}>Vitrinə bax ↗</button>
             <button onClick={() => go("S06")}>Sorğular ({unread})</button>
             <LinkBtn to="S03">
               <Plus />
               Məhsul əlavə et
             </LinkBtn>
           </div>
-          <button className="mobile" onClick={() => go("menu")}>
+          <button className="mobile" onClick={() => setMobileMenu(true)}>
             Menyu <Menu />
           </button>
         </div>
         <main className="work">
           <Title
             title={
-              screen === "menu"
-                ? "Mağaza menyusu"
+              screen === "S03" && arg
+                ? "Məhsulu redaktə et"
                 : index === -1
                   ? titles[screen]
                   : labels[index]
             }
           />
-          {screen === "menu" && (
-            <>
-              {menu}
-              <div className="row">
-                <LinkBtn to={"C07/" + data.sid}>Vitrinə bax</LinkBtn>
-                <LinkBtn to="P01" outline>
-                  Ekran xəritəsi
-                </LinkBtn>
-              </div>
-            </>
-          )}
           {screen === "S01" && (
             <>
               <div className="metrics">
@@ -176,7 +160,7 @@ export function Merchant() {
                   Hamısına bax
                 </LinkBtn>
               </Title>
-              <Inbox />
+              <Inbox onSelect={setAnswer} />
               <div className="row">
                 <LinkBtn to="S05">Stoku yenilə</LinkBtn>
                 <LinkBtn to="S03" outline>
@@ -187,27 +171,24 @@ export function Merchant() {
             </>
           )}
           {screen === "S02" && <Inventory />}
-          {(screen === "S03" || screen === "S04") && <Editor />}
+          {screen === "S03" && <Editor />}
           {screen === "S05" && <Prices />}
-          {screen === "S06" && <Inbox />}
-          {(screen === "S07" || screen === "S12") && <Answer />}
-          {(screen === "S08" || screen === "S09") && <SettingsForm />}
+          {screen === "S06" && <Inbox onSelect={setAnswer} />}
+          {screen === "S08" && <SettingsForm />}
           {screen === "S10" && <Support seller />}
-          {screen === "S11" && (
-            <div className="box stack">
-              <h3>Dəyişikliklər saxlanıldı</h3>
-              <Mini x={last} to={"S04/" + last.id} />
-              <p>
-                {last.color} · {last.stock} · {last.updated}
-              </p>
-              <div className="row">
-                <LinkBtn to="S05">Siyahıya qayıt</LinkBtn>
-                <LinkBtn to="S01" outline>
-                  İcmal
-                </LinkBtn>
-              </div>
-            </div>
-          )}
+          <Dialog open={mobileMenu} onOpenChange={setMobileMenu}>
+            <DialogContent className="panel max-h-[90vh] overflow-y-auto" aria-describedby={undefined}>
+              <DialogTitle>Mağaza menyusu</DialogTitle>
+              {menu}
+              <Button onClick={() => { if (save({ merchantActive: true })) go("C07/" + data.sid); }}>Vitrinə bax</Button>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={answer !== null} onOpenChange={(open) => { if (!open) setAnswer(null); }}>
+            <DialogContent className="panel merchantAnswerDialog max-h-[90vh] overflow-y-auto sm:max-w-xl" aria-describedby={undefined}>
+              <DialogTitle>Sorğuya bax</DialogTitle>
+              {answer !== null && <Answer no={answer} close={() => setAnswer(null)} />}
+            </DialogContent>
+          </Dialog>
         </main>
       </div>
       <nav
@@ -312,10 +293,10 @@ export async function readPhoto(file: File) {
   }
 }
 function Editor() {
-  const { screen, arg, data, mine, save, shop } = useDemo();
-  const edit = screen === "S04";
+  const { arg, data, mine, save, shop } = useDemo();
+  const edit = Boolean(arg);
   const p = edit
-    ? arg
+    ? arg !== "first"
       ? mine.find((x) => x.id === Number(arg))
       : mine[0]
     : undefined;
@@ -394,7 +375,8 @@ function Editor() {
       })
     ) {
       toast.success("Məhsul saxlanıldı");
-      go(product.status === "Aktiv" ? "S02" : "E07/" + product.id);
+        if (product.status !== "Aktiv") toast("Məhsul yoxlamadadır və vitrində göstərilmir.");
+        go("S02");
     }
   }
   if (error)
@@ -544,8 +526,7 @@ function Prices() {
           }));
           return { ...x, ...base, variants };
         });
-        if (save({ products }))
-          go("S11/" + updates[0].id + "/" + updates[0].index);
+        if (save({ products })) toast.success("Qiymət və stok yeniləndi");
       }}
     >
       <div className="records">
@@ -579,7 +560,7 @@ function Prices() {
     </form>
   );
 }
-function Inbox() {
+function Inbox({ onSelect }: { onSelect: (no: number) => void }) {
   const { inbox, all, screen, arg } = useDemo();
   const [tab, pick] = useState(arg === "new" ? 1 : 0);
   const rows = inbox
@@ -601,22 +582,21 @@ function Inbox() {
           ))}
         </div>
       )}
-      <div className="records">
+      <div className="records merchantInquiryRecords">
         {rows.map((r) => (
           <div key={r.no}>
-            <b>#{r.no}</b>
             <Mini x={option(all[r.id], r.variant)} to={"S04/" + r.id} />
-            <span>{r.variant}</span>
-            <small>{r.date}</small>
-            <span className="status">
+            <section className="merchantQuestionPreview">
+              <small>#{r.no} · {r.variant}</small>
+              <b>{r.question}</b>
+              {r.note && <p>{r.note}</p>}
+            </section>
+            <span className="merchantInquiryStatus" data-status={r.closed ? "closed" : r.reply ? "answered" : "new"}>
               {r.closed ? "Bağlanıb" : r.reply ? "Cavab verilib" : "Yeni"}
             </span>
-            <LinkBtn
-              outline
-              to={(r.reply || r.closed ? "S12/" : "S07/") + r.no}
-            >
+            <Button variant="outline" onClick={() => onSelect(r.no)}>
               {r.reply || r.closed ? "Bax" : "Cavab yaz"}
-            </LinkBtn>
+            </Button>
           </div>
         ))}
         {!rows.length && <p>Bu bölmədə sorğu yoxdur.</p>}
@@ -624,12 +604,9 @@ function Inbox() {
     </>
   );
 }
-function Answer() {
-  const { inbox, all, arg, data, save, screen } = useDemo();
-  const sent = screen === "S12";
-  const r = arg
-    ? inbox.find((x) => x.no === +arg)
-    : inbox.find((x) => (sent ? x.reply : !x.reply && !x.closed));
+function Answer({ no, close }: { no: number; close: () => void }) {
+  const { inbox, all, data, save } = useDemo();
+  const r = inbox.find((x) => x.no === no);
   if (!r)
     return (
       <Notice title="Sorğu tapılmadı" note="Mağazanın sorğularına qayıdın.">
@@ -638,16 +615,22 @@ function Answer() {
     );
   const p = option(all[r.id], r.variant);
   return (
-    <div className="box stack">
-      <h3>
-        #{r.no} · {p.name} · {r.variant}
-      </h3>
-      <small>
-        {p.code} · {p.size} · {p.price} ₼
-      </small>
-      <b>{r.question}</b>
-      <p>{r.note}</p>
-      {r.reply || r.closed || sent ? (
+    <div className="stack merchantAnswer">
+      <section className="merchantAnswerProduct">
+        <Photo x={p} />
+        <section>
+          <small>Sorğu #{r.no}</small>
+          <h3>{p.name} · {r.variant}</h3>
+          <small>{p.code} · {p.size}</small>
+          <b>{p.price} ₼</b>
+        </section>
+      </section>
+      <section className="merchantQuestion">
+        <small><MessagesSquare aria-hidden /> Alıcının sualı</small>
+        <h3>{r.question}</h3>
+        <p>{r.note || "Alıcı əlavə qeyd yazmayıb."}</p>
+      </section>
+      {r.reply || r.closed ? (
         <>
           {r.reply && (
             <>
@@ -659,10 +642,7 @@ function Answer() {
           )}
           {r.closed && <p>Sorğu bağlanıb.</p>}
           <div className="row">
-            <LinkBtn to="S06">Sorğulara qayıt</LinkBtn>
-            <LinkBtn to="S01" outline>
-              İcmal
-            </LinkBtn>
+            <Button onClick={close}>Bağla</Button>
           </div>
         </>
       ) : (
@@ -683,8 +663,10 @@ function Answer() {
                   x.no === r.no ? { ...x, reply } : x,
                 ),
               })
-            )
-              go("S12/" + r.no);
+            ) {
+              toast.success("Cavab göndərildi");
+              close();
+            }
           }}
         >
           <div className="pair">
@@ -697,14 +679,12 @@ function Answer() {
             />
           </div>
           <Field label="Çatdırılma" name="delivery" value={p.delivery} />
-          <Field type="area" label="Cavab" name="text" />
+          <label>Alıcıya cavab<textarea name="text" required rows={4} placeholder="Alıcının sualına aydın və konkret cavab yazın." /></label>
           <div className="row">
             <Button>
               Cavabı göndər <ArrowRight />
             </Button>
-            <LinkBtn to="S06" outline>
-              Geri
-            </LinkBtn>
+            <Button type="button" variant="outline" onClick={close}>Geri</Button>
           </div>
         </form>
       )}
@@ -712,11 +692,8 @@ function Answer() {
   );
 }
 function SettingsForm() {
-  const { shop, screen, data, save } = useDemo();
-  const settings = screen === "S09";
-  const labels: Record<string, string> = settings
-    ? { owner: "Ad və soyad", role: "Rol", language: "Dil" }
-    : {
+  const { shop, data, save } = useDemo();
+  const labels: Record<string, string> = {
         name: "Mağaza adı",
         city: "Şəhər",
         address: "Ünvan",
@@ -724,7 +701,7 @@ function SettingsForm() {
         phone: "Telefon",
         email: "İş e-poçtu",
         delivery: "Çatdırılma şərtləri",
-        about: "Haqqımızda",
+        about: "Haqqımızda", owner: "Ad və soyad", role: "Rol", language: "Dil",
       };
   return (
     <form
@@ -734,7 +711,7 @@ function SettingsForm() {
         const next = {
           ...shop,
           ...f,
-          notify: settings ? !!f.notify : shop.notify,
+          notify: !!f.notify,
         };
         if (
           save({
@@ -762,7 +739,7 @@ function SettingsForm() {
           />
         ))}
       </div>
-      {settings && (
+      {(
         <label className="row">
           <input type="checkbox" name="notify" defaultChecked={shop.notify} />
           Yeni sorğu bildirişləri
@@ -770,9 +747,7 @@ function SettingsForm() {
       )}
       <div className="row">
         <Button>Yadda saxla</Button>
-        <LinkBtn outline to={settings ? "L04/shop" : "S01"}>
-          {settings ? "Şifrəni dəyiş" : "Geri"}
-        </LinkBtn>
+        <Button type="button" variant="outline" onClick={() => { if (save({ merchantActive: true })) go("L04/shop"); }}>Şifrəni dəyiş</Button>
       </div>
     </form>
   );

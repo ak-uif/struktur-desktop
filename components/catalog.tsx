@@ -104,7 +104,7 @@ export function Catalog({
   query: string;
   search: (q: string) => void;
 }) {
-  const { screen, arg, live: items } = useDemo();
+  const { screen, arg, detail, live: items } = useDemo();
   const params = new URLSearchParams(
     new URLSearchParams("v=" + (arg || "")).get("v") || "",
   );
@@ -118,7 +118,7 @@ export function Catalog({
   );
   const [sort, order] = useState("");
   const [count, more] = useState(pageSize);
-  const [modal, open] = useState(screen === "filters");
+  const [modal, open] = useState(detail === "filters");
   const filterTrigger = useRef<HTMLButtonElement>(null);
   const activeFilters = keys.filter((key) => Boolean(f[key]));
   function updateFilter(key: (typeof keys)[number], value: string) {

@@ -806,6 +806,8 @@
   margin-top: clamp(20px, 4vw, 52px);
 }
 .storeBreadcrumb .catalogHome { margin: 0; }
+.storeBreadcrumb { flex-wrap: wrap; }
+.storeBreadcrumb .merchantReturn { margin-left: auto; }
 .storeDetailCover {
   position: relative;
   background-color: var(--walnut);
@@ -831,17 +833,20 @@
   .storeGrid { grid-template-columns: minmax(0, 1fr); }
 }
 .footerContacts {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-items: start;
-  gap: 7px;
-  margin-top: 12px;
+  gap: 10px 24px;
+  margin: 0;
   font-style: normal;
 }
-.footerBrand .footerContact {
+.footerBar .footerContact {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
+  color: #faf5ee;
 }
 .footerContact:hover {
   text-decoration: underline;
@@ -850,6 +855,143 @@
 .footerContact svg {
   width: 15px;
   height: 15px;
+}
+.buyerFooter .footerBar {
+  padding-top: 15px;
+  margin-top: 20px;
+}
+.footerBar small { color: #e9d7c6; }
+
+.buyerHeader {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  box-shadow: 0 1px 0 var(--line);
+}
+.skipLink { z-index: 45; }
+@media (max-width: 600px) {
+  .footerBar .footerContacts {
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+  }
+}
+
+.accountAuthForm > label,
+.accountAuthForm .loginField {
+  display: grid;
+  gap: 7px;
+  color: var(--walnut);
+}
+.accountAuthForm section,
+.merchantAnswer section,
+.merchantQuestionPreview,
+.privacyText,
+.supportFaq { margin: 0; }
+.accountAuthForm .loginPassword input { margin-top: 0; }
+.accountAuthForm > label > input,
+.accountAuthForm .loginPassword input {
+  width: 100%;
+  min-height: 45px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 8px;
+  padding: 10px 13px;
+}
+.accountAuthForm .loginPassword input { padding-right: 44px; }
+.accountAuthForm .loginField label { margin: 0; }
+.authConsent { display: grid; gap: 6px; }
+.authConsent label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.authConsent input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: var(--walnut);
+  flex-shrink: 0;
+}
+.authConsent button { justify-self: start; font-size: 13px; }
+.privacyText { gap: 8px; }
+.privacyText h3 { font-weight: 650; margin-top: 8px; }
+.privacyText p { color: var(--muted); line-height: 1.6; }
+.supportLayout { align-items: start; }
+.supportFaq details {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 14px;
+}
+.supportFaq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+  font-weight: 550;
+  list-style: none;
+}
+.supportFaq summary::-webkit-details-marker { display: none; }
+.supportFaq details[open] summary svg { transform: rotate(180deg); }
+.supportFaq details[open] p { margin: 0 0 14px; }
+.supportFaq details[open] { background: var(--parchment); }
+.merchantInquiryRecords > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(165px, 1.6fr) auto auto;
+  gap: 16px;
+  align-items: center;
+}
+.merchantQuestionPreview { display: grid; gap: 5px; }
+.merchantQuestionPreview small { color: var(--muted); }
+.merchantQuestionPreview p { color: var(--walnut); line-height: 1.45; overflow-wrap: anywhere; }
+.merchantInquiryStatus {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 7px;
+  white-space: nowrap;
+  background: var(--parchment);
+  color: var(--copper);
+}
+.merchantInquiryStatus[data-status="answered"] { background: #eaf1e8; color: #45674c; }
+.merchantInquiryStatus[data-status="closed"] { color: var(--muted); background: var(--line); }
+.merchantAnswer { width: 100%; gap: 20px; }
+.merchantAnswerDialog { gap: 16px; }
+.merchantAnswerProduct {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.merchantAnswerProduct > section { display: grid; gap: 5px; }
+.merchantAnswerProduct .photo { border-radius: 8px; }
+.merchantAnswerProduct small { color: var(--muted); }
+.merchantAnswerProduct h3 { font-weight: 650; }
+.merchantQuestion {
+  display: grid;
+  gap: 8px;
+  background: var(--parchment);
+  padding: 16px;
+  border-left: 3px solid var(--copper);
+  border-radius: 8px;
+}
+.merchantQuestion small { display: flex; align-items: center; gap: 7px; color: var(--copper); font-weight: 600; }
+.merchantQuestion h3 { font-weight: 650; }
+.merchantQuestion p { color: var(--walnut); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.merchantAnswer form { width: 100%; }
+.merchantAnswer textarea { resize: vertical; }
+@media (max-width: 700px) {
+  .merchantInquiryRecords > div { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .merchantQuestionPreview { grid-column: 1 / -1; grid-row: 2; padding: 9px 0; }
+  .merchantInquiryRecords > div > [data-slot="button"] { grid-column: 1 / -1; width: 100%; }
+  .merchantAnswerProduct { grid-template-columns: 80px minmax(0, 1fr); }
 }
 .cartPage {
   width: min(100%, 1120px);

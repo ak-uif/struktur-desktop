@@ -14,8 +14,9 @@ export function Room() {
     live: products,
     arg,
     detail,
+    mode,
   } = useDemo();
-  if (screen === "A01") return <Start />;
+  if (screen === "A01" && mode !== "design") return <Start />;
   const live = products.map((x) =>
     x.id === Number(arg) ? option(x, x.colors[Number(detail)] || x.color) : x,
   );

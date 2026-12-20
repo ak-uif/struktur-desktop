@@ -467,7 +467,7 @@ export default function Scene(props: SceneProps) {
       gl={{
         antialias: !compact,
         alpha: false,
-        powerPreference: "high-performance",
+        powerPreference: "default",
       }}
       camera={{ position: [450, 580, 780], near: 1, far: 15000, fov: 36 }}
     >

@@ -13,9 +13,9 @@ import {
   Scale,
   ShoppingBag,
 } from "lucide-react";
-export function Brand() {
+export function Brand({ to = "C01" }: { to?: string } = {}) {
   return (
-    <button className="brand" onClick={() => go()}>
+    <button className="brand" onClick={() => go(to)}>
       STRUKTUR
     </button>
   );

@@ -29,11 +29,11 @@ import {
   useDemo,
   stocks,
   date,
-  sample,
   type Inquiry,
+  type Product,
 } from "@/lib/demo";
+import { toast } from "sonner";
 import {
-  Card,
   Cards,
   Photo,
   Mini,
@@ -56,11 +56,12 @@ import { storefrontFor } from "@/lib/storefronts";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Measurements } from "./measurements";
 export function ProductView() {
-  const { live, arg, setRoom, room, detail } = useDemo();
+  const { live, arg, setRoom, room, detail, mode } = useDemo();
   const p = live.find((x) => x.id === Number(arg || 0));
   const [variant, choose] = useState(Number(detail) || 0);
   const [image, select] = useState(0);
   const [zoom, setZoom] = useState(false);
+  const [inquiry, setInquiry] = useState(mode === "inquiry");
   if (!p)
     return (
       <Notice title="Məhsul tapılmadı" note="Kataloqdan başqa məhsul seçin.">
@@ -72,7 +73,6 @@ export function ProductView() {
   const { price, stock: status } = selected;
   const stockKind = status === stocks[0] ? "available" : status === stocks[1] ? "pending" : "unavailable";
   const StockIcon = stockKind === "available" ? CircleCheck : stockKind === "pending" ? Clock : CircleX;
-  const route = p.id + "/" + variant;
   const picture = (
     <div
       className={
@@ -166,20 +166,17 @@ export function ProductView() {
           </dl>
           <Button
             className="productInquiryButton"
-            onClick={() =>
-              go(
-                (status === stocks[2]
-                  ? "E03"
-                  : status === stocks[1]
-                    ? "E04"
-                    : "C08") +
-                  "/" +
-                  route,
-              )
-            }
+            disabled={status === stocks[2] && p.colors.length === 1}
+            onClick={() => {
+              if (status === stocks[2]) {
+                const alternative = p.colors.findIndex((c) => option(p, c).stock !== stocks[2]);
+                if (alternative >= 0) choose(alternative);
+                else toast.error("Hazırda mövcud variant yoxdur.");
+              } else setInquiry(true);
+            }}
           >
             {status === stocks[2]
-              ? "Digər variantlara bax"
+              ? p.colors.length > 1 ? "Digər variantlara bax" : "Stokda yoxdur"
               : "Stok və qiyməti soruş"}
             <ArrowRight />
           </Button>
@@ -240,6 +237,13 @@ export function ProductView() {
             {p.name} · {color}
           </DialogTitle>
           <div className="zoom">{picture}</div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={inquiry} onOpenChange={setInquiry}>
+        <DialogContent className="panel max-h-[90vh] overflow-y-auto sm:max-w-lg" aria-describedby={undefined}>
+          <DialogTitle>Stok və qiymət sorğusu</DialogTitle>
+          <Mini x={selected} />
+          <InquiryForm key={variant} product={p} variant={color} close={() => setInquiry(false)} />
         </DialogContent>
       </Dialog>
     </>
@@ -373,6 +377,9 @@ export function Stores() {
           <a className="catalogHome" href="#C01"><ArrowLeft aria-hidden /> Ana səhifə</a>
           <span aria-hidden>/</span>
           <a className="catalogHome" href="#C06">Mağazalar</a>
+          {data.merchantActive && data.sid === id && (
+            <a className="catalogHome merchantReturn" href="#S01"><ArrowLeft aria-hidden /> Panelə qayıt</a>
+          )}
         </nav>
         <div className="shopcover storeDetailCover" style={{ backgroundImage: storefrontFor(s.name) ? `linear-gradient(90deg, #302014db, #30201425), url("${storefrontFor(s.name)}")` : "none" }}>
           <h2>{s.name}</h2>
@@ -490,181 +497,93 @@ export function Stores() {
     </>
   );
 }
-export function Requests() {
-  const { data, save, live, screen, arg, detail } = useDemo();
-  const r =
-    data.requests.find((x) => x.no === Number(arg)) ||
-    (screen === "C11" ? sample[1] : data.requests[0]);
-  const base =
-    live.find((p) => p.id === (screen === "C08" ? Number(arg || 0) : r.id)) ||
-    live[0];
-  const [color, pick] = useState(base.colors[Number(detail) || 0]);
-  const x = option(base, screen === "C08" ? color : r.variant);
+function InquiryForm({ product, variant, close }: { product: Product; variant: string; close: () => void }) {
+  const { data, save } = useDemo();
+  const [color, pick] = useState(variant);
+  const x = option(product, color);
   function send(e: React.FormEvent<HTMLFormElement>) {
     const fields = form(e);
+    if (x.stock === stocks[2]) return toast.error("Bu variant stokda yoxdur.");
     const request: Inquiry = {
-      no: Math.max(...data.requests.map((x) => x.no)) + 1,
-      id: x.id,
-      date: date(),
-      variant: fields.variant,
-      question: fields.question,
-      note: fields.note,
+      no: Math.max(1024, ...data.requests.map((q) => q.no)) + 1,
+      id: x.id, date: date(), variant: color, question: fields.question, note: fields.note,
     };
-    if (save({ requests: [request, ...data.requests] }))
-      go("C09/" + request.no);
+    if (save({ requests: [request, ...data.requests] })) {
+      close();
+      toast.success("Sorğunuz göndərildi", {
+        action: { label: "Sorğularım", onClick: () => go("C10/" + request.no) },
+      });
+    }
   }
-  if (screen === "C10")
-    return (
-      <>
-        <Title
-          title="Sorğularım"
-          sub={data.requests.length + " müraciət · Demo"}
-        >
-          <LinkBtn to="C12" outline>
-            Hesabım
-          </LinkBtn>
-        </Title>
-        <div className="records">
-          {data.requests.map((q) => {
-            const p = live.find((x) => x.id === q.id);
-            return (
-              p && (
-                <div key={q.no}>
-                  <b>#{q.no}</b>
-                  <Mini x={option(p, q.variant)} />
-                  <span>
-                    {p.shop} · {q.variant}
-                  </span>
-                  <small>{q.date}</small>
-                  <span className="status">
-                    {q.closed
-                      ? "Bağlanıb"
-                      : q.reply
-                        ? "Cavab gəlib"
-                        : "Gözləyir"}
-                  </span>
-                  <LinkBtn
-                    outline
-                    to={(q.reply || q.closed ? "C11/" : "E05/") + q.no}
-                  >
-                    {q.reply ? "Cavaba bax" : "İzlə"}
-                  </LinkBtn>
-                </div>
-              )
-            );
-          })}
-        </div>
-        <LinkBtn to="C13" outline>
-          Dəstək
-        </LinkBtn>
-      </>
-    );
+  return (
+    <form className="stack" onSubmit={send}>
+      <label>Seçilmiş variant
+        <select name="variant" value={color} onChange={(e) => pick(e.target.value)}>
+          {product.colors.map((c) => <option key={c} disabled={option(product, c).stock === stocks[2]}>{c}</option>)}
+        </select>
+      </label>
+      <Field name="question" label="Təsdiq etmək istədiyiniz məlumat" options={["Stok və qiymət", "Stok", "Qiymət", "Çatdırılma"]} />
+      <Field name="note" type="area" optional label="Əlavə qeyd" />
+      <small>Bu, sifariş deyil. Test sorğusu yalnız bu brauzerdə görünəcək.</small>
+      <Button disabled={x.stock === stocks[2]}>Sorğunu göndər</Button>
+      <Button type="button" variant="outline" onClick={close}>Ləğv et</Button>
+    </form>
+  );
+}
+
+export function Requests() {
+  const { data, save, all, arg } = useDemo();
+  const [selected, select] = useState<number | null>(arg ? Number(arg) : null);
+  const request = data.requests.find((q) => q.no === selected);
+  const product = all.find((p) => p.id === request?.id);
   return (
     <>
-      <Title
-        title={
-          screen === "C08"
-            ? "Stok və qiymət sorğusu"
-            : screen === "C09"
-              ? "Sorğunuz göndərildi"
-              : "Mağazanın cavabı"
-        }
-        sub={x.shop + " · " + x.code + " · Demo"}
-      />
-      <div className="split request">
-        <div className="box stack">
-          {screen === "C08" ? (
-            <form className="stack" onSubmit={send}>
-              <label>
-                Seçilmiş variant
-                <select
-                  name="variant"
-                  value={color}
-                  onChange={(e) => pick(e.target.value)}
-                >
-                  {base.colors.map((c) => (
-                    <option
-                      key={c}
-                      disabled={option(base, c).stock === stocks[2]}
-                    >
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Field
-                name="question"
-                label="Təsdiq etmək istədiyiniz məlumat"
-                options={["Stok və qiymət", "Stok", "Qiymət", "Çatdırılma"]}
-              />
-              <Field name="note" type="area" optional label="Əlavə qeyd" />
-              <small>
-                Bu, sifariş deyil. Test sorğusu yalnız bu brauzerdə görünəcək.
-              </small>
-              <div className="row">
-                <Button disabled={x.stock === stocks[2]}>Sorğunu göndər</Button>
-                <LinkBtn to={"C03/" + x.id} outline>
-                  Ləğv et
-                </LinkBtn>
-              </div>
-            </form>
-          ) : (
-            <>
-              <h3>
-                #{r.no} · {r.variant}
-              </h3>
-              <p>
-                {r.question} · {r.date}
-              </p>
-              {r.note && <p>{r.note}</p>}
-              {screen === "C09" ? (
-                <>
-                  <p>
-                    Sorğu mağazanın demo panelinə əlavə olundu. Cavabı
-                    “Sorğularım” bölməsində görə bilərsiniz.
-                  </p>
-                  <div className="row">
-                    <LinkBtn to="C10">Sorğularıma bax</LinkBtn>
-                    <All />
-                  </div>
-                </>
-              ) : (
-                <>
-                  {r.reply && (
-                    <>
-                      <b>
-                        {r.reply.stock} · {r.reply.price} ₼
-                      </b>
-                      <p>Çatdırılma · {r.reply.delivery}</p>
-                      <p>{r.reply.text}</p>
-                      <small>{r.reply.date}</small>
-                    </>
-                  )}
-                  {r.closed ? (
-                    <b>Sorğu bağlanıb</b>
-                  ) : (
-                    <Button
-                      onClick={() =>
-                        save({
-                          requests: data.requests.map((q) =>
-                            q.no === r.no ? { ...q, closed: true } : q,
-                          ),
-                        })
-                      }
-                    >
-                      Sorğunu bağla
-                    </Button>
-                  )}
-                  <LinkBtn to="C10" outline>
-                    Sorğularım
-                  </LinkBtn>
-                </>
-              )}
-            </>
-          )}
-        </div>
-        <Card x={x} />
+      <Title title="Sorğularım" sub={data.requests.length + " müraciət · Demo"}>
+        <LinkBtn to="C12" outline>Hesabım</LinkBtn>
+      </Title>
+      <div className="records">
+        {data.requests.map((q) => {
+          const p = all.find((x) => x.id === q.id);
+          return p && (
+            <div key={q.no}>
+              <b>#{q.no}</b>
+              <Mini x={option(p, q.variant)} />
+              <span>{p.shop} · {q.variant}</span>
+              <small>{q.date}</small>
+              <span className="status">{q.closed ? "Bağlanıb" : q.reply ? "Cavab gəlib" : "Gözləyir"}</span>
+              <Button variant="outline" onClick={() => select(q.no)}>{q.reply ? "Cavaba bax" : "İzlə"}</Button>
+            </div>
+          );
+        })}
       </div>
+      <LinkBtn to="C13" outline>Dəstək</LinkBtn>
+      <Dialog open={!!request} onOpenChange={(open) => { if (!open) select(null); }}>
+        <DialogContent className="panel max-h-[90vh] overflow-y-auto sm:max-w-lg" aria-describedby={undefined}>
+          <DialogTitle>Sorğu #{request?.no}</DialogTitle>
+          {request && (
+            <section className="stack">
+              {product && <Mini x={option(product, request.variant)} />}
+              <b>{request.question} · {request.variant}</b>
+              {request.note && <p>{request.note}</p>}
+              {request.reply ? (
+                <>
+                  <b>{request.reply.stock} · {money(request.reply.price)}</b>
+                  <p>Çatdırılma · {request.reply.delivery}</p>
+                  <p>{request.reply.text}</p>
+                </>
+              ) : <p>Cavab gözlənilir. Mağaza məlumatı təsdiqlədikdə burada görünəcək.</p>}
+              {request.closed ? <b>Sorğu bağlanıb</b> : (
+                <Button variant="outline" onClick={() => {
+                  if (save({ requests: data.requests.map((q) => q.no === request.no ? { ...q, closed: true } : q) })) {
+                    toast.success("Sorğu bağlandı");
+                    select(null);
+                  }
+                }}>Sorğunu bağla</Button>
+              )}
+            </section>
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

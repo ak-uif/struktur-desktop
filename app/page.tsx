@@ -23,7 +23,6 @@ import { Brand, LinkBtn } from "@/components/common";
 import { Cart } from "@/components/cart";
 import { BuyerFooter } from "@/components/home-details";
 import {
-  Categories,
   Catalog,
   catalog as openCatalog,
 } from "@/components/catalog";
@@ -31,7 +30,7 @@ import { Lists, ProductView, Stores, Requests } from "@/components/buyer";
 import { Room } from "@/components/room";
 import { Merchant } from "@/components/merchant";
 import { Auth, Profile, Support } from "@/components/profile";
-import { StatePage, Prototype } from "@/components/prototype";
+import { StatePage } from "@/components/prototype";
 import { titles } from "@/lib/screens";
 import "./screens.css";
 import "./site.css";
@@ -51,6 +50,7 @@ function BrowseMenu({ mobile = false }: { mobile?: boolean }) {
   const { data } = useDemo();
   const links = mobile
     ? [
+        { to: "C02", label: "Mebellər", icon: Sofa },
         { to: "C06", label: "Mağazalar", icon: Store },
         { to: "C10", label: "Sorğular", icon: MessagesSquare },
         {
@@ -63,9 +63,11 @@ function BrowseMenu({ mobile = false }: { mobile?: boolean }) {
       ]
     : [
         { to: "C12", label: "Hesabım", icon: UserRound },
-        { to: "L01", label: "Giriş", icon: LogIn },
-        { to: "L02", label: "Qeydiyyat", icon: UserPlus },
-        { to: "L06", label: "Mağaza girişi", icon: Store },
+        ...(!data.account.active ? [
+          { to: "L01", label: "Daxil ol", icon: LogIn },
+          { to: "L02", label: "Hesab yarat", icon: UserPlus },
+        ] : []),
+        { to: data.merchantActive ? "S01" : "L06", label: data.merchantActive ? "Mağaza paneli" : "Mağaza girişi", icon: Store },
       ];
   return (
     <DropdownMenu.Root>
@@ -121,21 +123,17 @@ const mobileDestinations = [
 
 function Buyer() {
   const { screen: s, data, cartCount, arg } = useDemo();
-  const catalog = ["C01", "C02", "C16", "filters"].includes(s);
+  const catalog = ["C01", "C02"].includes(s);
   const pages: Record<string, React.ReactNode> = {
     C03: <ProductView />,
     C04: <Lists />,
     C05: <Lists />,
     C06: <Stores />,
     C07: <Stores />,
-    C08: <Requests />,
-    C09: <Requests />,
     C10: <Requests />,
-    C11: <Requests />,
     C12: <Profile />,
     C13: <Support />,
     C14: <Support />,
-    C15: <Categories />,
     C17: <Cart />,
   };
   const [query, setQuery] = useState(() =>
@@ -178,6 +176,9 @@ function Buyer() {
               aria-current={["C06", "C07"].includes(s) ? "page" : undefined}
             >
               Mağazalar
+            </a>
+            <a href="#C10" aria-current={s === "C10" ? "page" : undefined}>
+              Sorğular
             </a>
           </nav>
           <form
@@ -233,8 +234,6 @@ function Buyer() {
           pages[s] ||
           (/^A0[123]$/.test(s) ? (
             <Room />
-          ) : ["P00", "P01", "K01"].includes(s) ? (
-            <Prototype />
           ) : (
             <StatePage />
           ))
@@ -272,14 +271,14 @@ function Buyer() {
 }
 export default function Home() {
   const model = useModel();
-  const { screen: s, arg, detail } = model;
+  const { screen: s, arg, detail, mode } = model;
   useEffect(() => {
     if (arg === "search") document.getElementById("search")?.focus();
   }, [s, arg, model.ready]);
   const valid = Object.hasOwn(titles, s);
   return (
     <Context.Provider value={model}>
-      <div key={[s, arg, detail, model.ready].join("/")} className="screen">
+      <div key={[s, arg, detail, mode, model.ready].join("/")} className="screen">
         {(s === "A01" && arg === "scan") ||
         (s === "A03" && arg === "tour" && !model.scan) ? (
           <Scan />
@@ -289,10 +288,8 @@ export default function Home() {
           ) : null
         ) : valid && s.startsWith("L") ? (
           <Auth />
-        ) : s === "menu" || (valid && s.startsWith("S")) ? (
+        ) : valid && s.startsWith("S") ? (
           <Merchant />
-        ) : valid && s.startsWith("M") ? (
-          <Prototype />
         ) : (
           <Buyer />
         )}

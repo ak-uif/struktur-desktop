@@ -86,7 +86,8 @@ class WebGLBoundary extends Component<
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  componentDidCatch() {
+  componentDidCatch(error: Error) {
+    console.warn("STRUKTUR 3D scene could not start:", error);
     this.props.onFail();
   }
   render() {
@@ -215,7 +216,7 @@ export default function Editor() {
   const onLoss = useCallback(() => {
     fail(true);
     useStudio.setState({ mode: "2D" });
-    toast("3D dəstəyi əlçatan deyil. 2D plan aktivdir.");
+    toast.error("3D açıla bilmədi. 2D plan saxlanıldı. 3D-ni yenidən seçin; problem qalarsa, brauzerin qrafik sürətləndirməsini yoxlayın.");
   }, []);
   useEffect(() => {
     if (init.current) return;
@@ -284,19 +285,11 @@ export default function Editor() {
       useStudio.setState({
         mode: (tour || arg === "walk") && spawn(next) ? "Gəzinti" : "3D",
       });
-      try {
-        const el = document.createElement("canvas");
-        const gl = el.getContext("webgl2");
-        if (!gl) onLoss();
-        else gl.getExtension("WEBGL_lose_context")?.loseContext();
-      } catch {
-        onLoss();
-      }
       if (arg === "design")
         show(window.matchMedia("(max-width: 850px)").matches);
       start(true);
     });
-  }, [all, arg, detail, live, load, setup, onLoss, tour]);
+  }, [all, arg, detail, live, load, setup, tour]);
   useEffect(() => {
     if (modal === "Layihələrim")
       projects()
@@ -334,6 +327,7 @@ export default function Editor() {
   function changeMode(m: Mode) {
     if (m === "Gəzinti" && !spawn(room))
       return toast("Gəzinti üçün boş yer yoxdur.");
+    if (m !== "2D") fail(false);
     stick.current = { x: 0, z: 0 };
     useStudio.setState({
       mode: m,
@@ -919,7 +913,7 @@ export default function Editor() {
                 <button
                   key={m}
                   aria-pressed={mode === m}
-                  disabled={noGL && i > 0}
+                  title={noGL && i > 0 ? `${m} — yenidən yoxla` : m}
                   onClick={() => changeMode(m)}
                 >
                   <Icon />
