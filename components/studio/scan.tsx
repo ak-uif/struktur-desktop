@@ -15,10 +15,9 @@ import {
   Video,
   X,
   FolderOpen,
-  House,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Brand, Photo } from "../common";
+import { Brand, HomeBack, Photo } from "../common";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Brief } from "./brief";
@@ -422,7 +421,7 @@ export default function Scan() {
   return (
     <div className="scanPage">
       <div className="scanHead">
-          <div className="scanHomeGroup"><Brand /><a href="#C01" title="Ana səhifə" aria-label="Ana səhifə"><House /></a></div>
+        <Brand />
         <ol>
           {steps.map((title, i) => (
             <li key={title} aria-current={step === i ? "step" : undefined}>
@@ -443,6 +442,7 @@ export default function Scan() {
           <X />
         </button>
       </div>
+      <div className="scanHomeBack"><HomeBack inline /></div>
       <div className="scanLayout">
         <div className="scanVisual">
           {step === 0 ? (

@@ -1,6 +1,6 @@
 body:has(.scanPage) {
   padding: 0;
-  background: #fbfaf7;
+  background: var(--paper, #fbfaf7);
 }
 .scanPage {
   --ink: #252820;
@@ -8,6 +8,8 @@ body:has(.scanPage) {
   --line: #e4e1d9;
   color: var(--ink);
   min-height: 100dvh;
+  display: flow-root;
+  background: var(--paper, #fbfaf7);
 }
 .scanHead,
 .scanHead ol,
