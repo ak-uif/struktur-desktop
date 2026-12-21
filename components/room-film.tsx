@@ -4,6 +4,8 @@ import { Slider } from "@astryxdesign/core/Slider";
 import { Theme, defineTheme } from "@astryxdesign/core/theme";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import roomAfter from "@/public/tutorial/room-walkthrough.webp";
+import roomBefore from "@/public/tutorial/room-before.png";
 import { Dialog } from "radix-ui";
 import {
   Camera,
@@ -111,8 +113,8 @@ export function RoomTutorial() {
   return (
     <section className="roomTutorial" aria-labelledby="tutorial-title">
       <figure className="roomComparison" ref={comparison}>
-        <Image src="/tutorial/room-walkthrough.webp" alt="Mebellə dizayn edilmiş otaq" fill sizes="(max-width: 700px) 90vw, 60vw" unoptimized className="comparisonAfter" />
-        <Image src="/tutorial/room-before.png" alt="Mebelsiz otaq" fill sizes="(max-width: 700px) 90vw, 60vw" unoptimized className="comparisonBefore" />
+        <Image src={roomAfter} alt="Mebellə dizayn edilmiş otaq" fill sizes="(max-width: 700px) 90vw, 60vw" loading="eager" unoptimized className="comparisonAfter" />
+        <Image src={roomBefore} alt="Mebelsiz otaq" fill sizes="(max-width: 700px) 90vw, 60vw" loading="eager" unoptimized className="comparisonBefore" />
         <b className="comparisonLabel comparisonLabelBefore">Əvvəl</b>
         <b className="comparisonLabel comparisonLabelAfter">Sonra</b>
         <i className="comparisonDivider" aria-hidden="true">

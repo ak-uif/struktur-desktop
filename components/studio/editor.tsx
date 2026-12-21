@@ -21,6 +21,7 @@ import {
   Footprints,
   Images,
   Grid2X2,
+  House,
   Layers,
   PencilRuler,
   Maximize,
@@ -679,6 +680,7 @@ export default function Editor() {
     <div className={"studio" + (walk ? " walking" : "")}>
       <div className="studioTop">
         <div className="row">
+            {tool("Ana səhifə", <House />, () => go("C01"))}
           {tool("Geri", <ArrowLeft />, () =>
             go(tour ? "A01/scan/edit" : "A01"),
           )}

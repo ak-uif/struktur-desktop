@@ -73,6 +73,7 @@ function Furniture({ item }: { item: Piece }) {
 }
 function Interior({ room, walk }: { room: Design; walk: boolean }) {
   const { w, d, h, light, wall, floor, decor } = room;
+  const dark = typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
   const house = useMemo(
     () =>
       shell({
@@ -120,7 +121,7 @@ function Interior({ room, walk }: { room: Design; walk: boolean }) {
     <>
       <color
         attach="background"
-        args={[["#edece8", "#e6ddd3", "#232930"][light]]}
+        args={[(dark && !walk ? ["#302b26", "#382c25", "#232930"] : ["#edece8", "#e6ddd3", "#232930"])[light]]}
       />
       <Suspense fallback={null}>
         <Garden room={room} />
@@ -236,7 +237,7 @@ function bindCamera(
         Math.max(
           (Math.hypot(w, d) * 0.91) / Math.min(1.55, width / height),
           Math.hypot(w, d) * 0.56 + h * 0.83,
-        ) * 1.99;
+        ) * (width / height >= 1.15 ? 1.68 : 1.99);
       orbit.target.set(0, h * 0.28, 0);
       cam.position
         .set(0.59, 0.74, 1)

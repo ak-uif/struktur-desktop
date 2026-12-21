@@ -40,6 +40,8 @@ import { Button } from "./ui/button";
 import { toast } from "sonner";
 import { Support } from "./profile";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
+import { Notifications, ThemeToggle } from "./preferences";
+import { StorePhotoEditor } from "./store-gallery";
 const pages = ["S01", "S02", "S03", "S05", "S06", "S08", "S10"];
 const icons = [
   LayoutDashboard,
@@ -63,6 +65,7 @@ export function Merchant() {
   const { screen, data, shop, inbox, mine, arg, save } = useDemo();
   const [mobileMenu, setMobileMenu] = useState(screen === "S01" && arg === "menu");
   const [answer, setAnswer] = useState(screen === "S06" && /^\d+$/.test(arg || "") ? Number(arg) : null);
+  function closeAnswer() { setAnswer(null); if (screen === "S06" && /^\d+$/.test(arg || "")) go("S06"); }
   const unread = inbox.filter((x) => !x.reply && !x.closed).length;
   const index = pages.indexOf(screen);
   const section =
@@ -119,10 +122,12 @@ export function Merchant() {
               Məhsul əlavə et
             </LinkBtn>
           </div>
+          <Notifications merchant />
           <button className="mobile" onClick={() => setMobileMenu(true)}>
             Menyu <Menu />
           </button>
         </div>
+        <ThemeToggle />
         <main className="work">
           <Title
             title={
@@ -188,10 +193,10 @@ export function Merchant() {
               <Button onClick={() => { if (save({ merchantActive: true })) go("C07/" + data.sid); }}>Vitrinə bax</Button>
             </DialogContent>
           </Dialog>
-          <Dialog open={answer !== null} onOpenChange={(open) => { if (!open) setAnswer(null); }}>
+          <Dialog open={answer !== null} onOpenChange={(open) => { if (!open) closeAnswer(); }}>
             <DialogContent className="panel merchantAnswerDialog max-h-[90vh] overflow-y-auto sm:max-w-xl" aria-describedby={undefined}>
               <DialogTitle>Sorğuya bax</DialogTitle>
-              {answer !== null && <Answer no={answer} close={() => setAnswer(null)} />}
+              {answer !== null && <Answer no={answer} close={closeAnswer} />}
             </DialogContent>
           </Dialog>
         </main>
@@ -698,6 +703,7 @@ function Answer({ no, close }: { no: number; close: () => void }) {
 }
 function SettingsForm() {
   const { shop, data, save } = useDemo();
+  const [photos, setPhotos] = useState(shop.photos || []);
   const labels: Record<string, string> = {
         name: "Mağaza adı",
         city: "Şəhər",
@@ -716,6 +722,7 @@ function SettingsForm() {
         const next = {
           ...shop,
           ...f,
+          photos,
           notify: !!f.notify,
         };
         if (
@@ -744,6 +751,7 @@ function SettingsForm() {
           />
         ))}
       </div>
+      <StorePhotoEditor photos={photos} setPhotos={setPhotos} name={shop.name} readPhoto={readPhoto} />
       {(
         <label className="row">
           <input type="checkbox" name="notify" defaultChecked={shop.notify} />

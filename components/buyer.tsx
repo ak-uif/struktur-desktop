@@ -54,6 +54,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { catalog, FilterSelect, swatches } from "./catalog";
 import { storefrontFor } from "@/lib/storefronts";
+import { StoreGallery } from "./store-gallery";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Measurements } from "./measurements";
 export function ProductView() {
@@ -125,7 +126,7 @@ export function ProductView() {
               <span className={"productDetailCrop hue" + (color === "Ağ" ? 1 : color === "Qara" ? 2 : 0)}><Photo x={p} index={image} /></span>
               <span>Detal</span>
             </button>
-            <Measurements x={p} />
+            <Measurements x={p} color={color} />
             <button onClick={() => {
               setRoom({ ...room, ids: [p.id] });
               go("A01/" + p.id + "/" + variant);
@@ -387,10 +388,7 @@ export function Stores() {
             <a className="catalogHome merchantReturn" href="#S01"><ArrowLeft aria-hidden /> Panelə qayıt</a>
           )}
         </nav>
-        <div className="shopcover storeDetailCover" style={{ backgroundImage: storefrontFor(s.name) ? `linear-gradient(90deg, #302014db, #30201425), url("${storefrontFor(s.name)}")` : "none" }}>
-          <h2>{s.name}</h2>
-          <p>{s.about}</p>
-        </div>
+        <StoreGallery name={s.name} about={s.about} photos={s.photos} />
         <div className="specs box">
           <div>
             <b>
@@ -470,12 +468,12 @@ export function Stores() {
       <p role="status" className="storeDirectoryCount">{list.length} mağaza</p>
       <ul className="storeGrid storeDirectoryGrid">
         {list.map((s) => {
-          const storefront = storefrontFor(s.name);
+          const storefront = s.photos?.[0] || storefrontFor(s.name);
           return (
             <li key={s.i}>
               <article className="storeCard storeDirectoryCard">
                 <a className="storeCardImage" href={"#C07/" + s.i} aria-label={s.name + " mağazasına bax"}>
-                  {storefront ? <Image src={storefront} alt={s.name + " üçün nümunə interyer"} fill sizes="(max-width: 560px) 92vw, (max-width: 860px) 46vw, 30vw" unoptimized /> : <Store aria-hidden />}
+                  {storefront ? <Image src={storefront} alt={s.name + " üçün nümunə interyer"} fill sizes="(max-width: 560px) 92vw, (max-width: 860px) 46vw, 30vw" loading="eager" unoptimized /> : <Store aria-hidden />}
                 </a>
                 <div className="storeCardInfo">
                   <h2>{s.name}</h2>
@@ -540,6 +538,7 @@ function InquiryForm({ product, variant, close }: { product: Product; variant: s
 export function Requests() {
   const { data, save, all, arg } = useDemo();
   const [selected, select] = useState<number | null>(arg ? Number(arg) : null);
+  function closeRequest() { select(null); if (arg) go("C10"); }
   const request = data.requests.find((q) => q.no === selected);
   const product = all.find((p) => p.id === request?.id);
   return (
@@ -563,7 +562,7 @@ export function Requests() {
         })}
       </div>
       <LinkBtn to="C13" outline>Dəstək</LinkBtn>
-      <Dialog open={!!request} onOpenChange={(open) => { if (!open) select(null); }}>
+      <Dialog open={!!request} onOpenChange={(open) => { if (!open) closeRequest(); }}>
         <DialogContent className="panel max-h-[90vh] overflow-y-auto sm:max-w-lg" aria-describedby={undefined}>
           <DialogTitle>Sorğu #{request?.no}</DialogTitle>
           {request && (
@@ -582,7 +581,7 @@ export function Requests() {
                 <Button variant="outline" onClick={() => {
                   if (save({ requests: data.requests.map((q) => q.no === request.no ? { ...q, closed: true } : q) })) {
                     toast.success("Sorğu bağlandı");
-                    select(null);
+                    closeRequest();
                   }
                 }}>Sorğunu bağla</Button>
               )}

@@ -79,7 +79,7 @@ export function StoreShowcase() {
       <ul className="storeGrid">
         {data.stores.slice(0, 3).map((store, i) => {
           const productCount = live.filter((item) => item.sid === i).length;
-          const storefront = storefrontFor(store.name);
+          const storefront = store.photos?.[0] || storefrontFor(store.name);
           return (
             <li key={i}>
               <a
@@ -94,6 +94,7 @@ export function StoreShowcase() {
                       alt={store.name + " üçün nümunə interyer"}
                       fill
                       sizes="(max-width: 560px) 92vw, (max-width: 860px) 46vw, 30vw"
+                      loading="eager"
                       unoptimized
                     />
                   ) : (
@@ -162,9 +163,8 @@ export function BuyerFooter() {
           <a href="#C14">Məxfilik və şərtlər</a>
           <a href="#L07">Mağazanızı əlavə edin</a>
         </nav>
-      </div>
-      <div className="footerBar">
-        <address className="footerContacts">
+        <address className="footerContacts footerLinks">
+          <h2>Əlaqə</h2>
           <a className="footerContact" href="mailto:struktur@gmail.com">
             <Mail aria-hidden /> struktur@gmail.com
           </a>
@@ -172,6 +172,8 @@ export function BuyerFooter() {
             <Phone aria-hidden /> +994 55 322 04 19
           </a>
         </address>
+      </div>
+      <div className="footerBar">
         <small>© STRUKTUR</small>
         <button type="button" onClick={backToTop}>
           Yuxarı qayıt <ArrowUp aria-hidden />

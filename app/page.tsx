@@ -22,6 +22,7 @@ import { Context, go, useDemo, useModel } from "@/lib/demo";
 import { Brand, HomeBack, LinkBtn } from "@/components/common";
 import { Cart } from "@/components/cart";
 import { BuyerFooter } from "@/components/home-details";
+import { Notifications, ThemeToggle, restoreTheme } from "@/components/preferences";
 import {
   Catalog,
   catalog as openCatalog,
@@ -38,6 +39,7 @@ import "./design.css";
 import "./refinements.css";
 import "@astryxdesign/core/astryx.css";
 import "./home.css";
+import "./preferences.css";
 const Scan = dynamic(() => import("@/components/studio/scan"), {
   ssr: false,
   loading: () => <div className="studioWait">Otaq skanı açılır…</div>,
@@ -202,6 +204,7 @@ function Buyer() {
               onChange={(event) => setQuery(event.target.value)}
             />
           </form>
+          <Notifications />
           <a
             className="savedLink"
             title="Seçilmişlər"
@@ -227,6 +230,7 @@ function Buyer() {
           <BrowseMenu mobile />
         </div>
       </header>
+      <div className="wrap"><ThemeToggle /></div>
       <main className="wrap buyerMain" id="content" tabIndex={-1}>
         {!["C01", "C02", "C03", "C06", "C07", "C12", "C17"].includes(s) && <HomeBack />}
         {catalog ? (
@@ -272,6 +276,7 @@ function Buyer() {
 }
 export default function Home() {
   const model = useModel();
+  useEffect(() => { restoreTheme(); }, []);
   const { screen: s, arg, detail, mode } = model;
   useEffect(() => {
     if (arg === "search") document.getElementById("search")?.focus();
